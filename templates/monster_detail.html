@@ -1,12 +1,6 @@
 {% extends 'base.html' %}
-{% from 'components.html' import icon %}
+{% from 'components.html' import icon, linked %}
 {% block extra_head %}<link rel="stylesheet" href="/static/monsters.css?v=3">{% endblock %}
-{% macro linked(parts) -%}
-  {%- for text, url in parts -%}
-    {%- if url -%}<a data-inline-source href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ text }}</a>
-    {%- else -%}{{ text }}{%- endif -%}
-  {%- endfor -%}
-{%- endmacro %}
 {% block content %}
 {% if not campaign %}{% include 'admin_tabs.html' %}{% endif %}
 <a class="text-button back-link" href="{{ back }}">{{ icon('back') }}{{ back_label|default('Back to Monsters') }}</a>

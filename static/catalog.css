@@ -5,3 +5,9 @@
 .catalog-toolbar { flex-wrap:wrap; }
 .catalog-toolbar .catalog-add-entry { margin-inline-start:auto; flex-wrap:wrap; justify-content:flex-end; }
 .catalog-add-entry .button { white-space:nowrap; }
+
+a[data-inline-source] {
+  color: var(--violet);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}

@@ -32,3 +32,10 @@
 {% macro role_badge(role) %}<span class="badge role-{{ role }}">{{ roles.get(role, role) }}</span>{% endmacro %}
 {% macro reauth(user) %}<div class="form-divider">Confirm your identity</div><p class="hint">Use your Admin password and a fresh authenticator or unused recovery code.</p><div class="form-grid">{{ field('Your current password', 'current_password', type='password', required=true, autocomplete='current-password') }}{% if user.totp_enabled %}{{ field('Your authenticator or recovery code', 'code', required=true, autocomplete='one-time-code') }}{% endif %}</div>{% endmacro %}
 {% macro empty(title, description, symbol='flag') %}<div class="empty"><span class="empty-icon">{{ icon(symbol) }}</span><h3>{{ title }}</h3><p>{{ description }}</p></div>{% endmacro %}
+
+{% macro linked(parts) -%}
+  {%- for text, url in parts -%}
+    {%- if url -%}<a data-inline-source href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ text }}</a>
+    {%- else -%}{{ text }}{%- endif -%}
+  {%- endfor -%}
+{%- endmacro %}

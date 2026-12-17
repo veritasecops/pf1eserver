@@ -7,6 +7,8 @@ from pathkeeper.models import Character
 from pathkeeper.npc_codex import browse, entries
 from pathkeeper.npc_codex_editor import editor_values, parse_entry
 
+from pathkeeper.npc_codex_links import codex_references, codex_value
+
 from .test_deluxe_sheet import SheetForm
 from .test_workspace import seed_campaign
 
@@ -67,6 +69,13 @@ def test_npc_codex_access_filters_and_editable_campaign_copies(env):
     detail = gm.get(catalog_path + "/savage-mercenary", params={"q": "savage mercenary", "ancestry": "Human", "level": 1, "cr": "1/2"})
     assert f'href="{catalog_path}?{filters}"' in detail.text
     assert "NPC Codex, p. 10" in detail.text and "greatsword" in detail.text
+    for page in (detail.text, admin.get("/administration/npc-codex/savage-mercenary").text):
+        assert 'href="https://www.aonprd.com/NPCDisplay.aspx?ItemName=Savage%20Mercenary"' in page
+        assert "FeatDisplay.aspx?ItemName=Power%20Attack" in page
+        assert "EquipmentWeaponsDisplay.aspx?ItemName=Greatsword" in page
+        assert "Skills.aspx?ItemName=Perception" in page
+        assert "SpellDisplay.aspx?ItemName=Cure%20Light%20Wounds" in page
+        assert "ClassDisplay.aspx?ItemName=Barbarian#:~:text=" in page
 
     added = env.post(gm, catalog_path, {"npc_key": "savage-mercenary"})
     assert added.status_code == 303
@@ -154,3 +163,27 @@ def test_editing_from_codex_list_keeps_filters_and_page(env):
     assert invalid.status_code == 422 and f'href="{back}">Cancel' in invalid.text
     saved = env.post(admin, edit, values)
     assert saved.status_code == 303 and saved.headers["location"] == f"{base}?{params}"
+
+
+def test_codex_references_keep_original_text_and_resolve_edited_fields():
+    for key, entry in entries().items():
+        refs = codex_references(key, entry)
+        urls = []
+        for section, fields in refs["sections"].items():
+            for original, rendered in zip(entry["sections"][section], fields, strict=True):
+                for text, segments in zip(original, rendered, strict=True):
+                    pairs = list(segments)
+                    assert "".join(part for part, _ in pairs) == text
+                    urls.extend(url for _, url in pairs if url)
+        assert urls and all(url.startswith("https://www.aonprd.com/") or
+                            url.startswith("https://legacy.aonprd.com/") for url in urls)
+
+    def links(label, value):
+        return {text: url for text, url in codex_value("offense", label, value, {}) if url}
+
+    spells = links("cleric spells prepared", "summon monster VI, longstriderD D Domain spell; Domains Travel, War")
+    assert spells["summon monster VI"].endswith("Summon%20Monster%206")
+    assert spells["longstrider"].endswith("Longstrider")
+    assert spells["Travel"].endswith("DomainDisplay.aspx?ItemName=Travel")
+    assert links("bloodline", "draconic (red)")["draconic"].endswith("BloodlineDisplay.aspx?ItemName=Draconic")
+    assert links("feats", "Dodge, <script>") == {"Dodge": "https://www.aonprd.com/FeatDisplay.aspx?ItemName=Dodge"}

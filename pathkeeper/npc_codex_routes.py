@@ -8,6 +8,7 @@ from .catalog_admin import record_for
 from .database import get_db
 from .models import utcnow
 from .npc_codex import CATEGORIES, browse, class_label, codex_entries, entries, make_character
+from .npc_codex_links import codex_references
 from .npc_codex_editor import SECTIONS, editor_values, parse_entry
 from .pf1_data import ABILITIES, ALIGNMENTS
 from .rule_catalog import load_catalog
@@ -38,6 +39,7 @@ def render_codex(ctx, campaign=None, key=None):
         raise HTTPException(404, "NPC codex entry not found.")
     return render(ctx, "npc_codex.html", title=entry["name"] if entry else "NPC Codex", campaign=campaign,
                   base=base, entry=entry, entry_key=key, list_query=page_query(filters), query=filter_query(filters),
+                  references=codex_references(key, entry) if entry else None,
                   class_label=class_label, **filters)
 
 

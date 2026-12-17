@@ -31,9 +31,12 @@ def targets():
     skills["knowledge"] = skills["knowledge arcana"]
     feats = {normalize(name): item["url"] for name, item in load("feats").items() if item.get("url")}
     spells = {}
+    roman = "i ii iii iv v vi vii viii ix".split()
     for item in load("spells"):
         name = normalize(item["name"])
         spells[name] = item["url"]
+        if re.search(r" [1-9]$", name):
+            spells[name[:-1] + roman[int(name[-1]) - 1]] = item["url"]
         if ", " in name:
             base, modifier = name.rsplit(", ", 1)
             spells[f"{modifier} {base}"] = item["url"]
@@ -47,9 +50,20 @@ def targets():
     for alias, name in {"short bow": "shortbow", "long bow": "longbow", "leather armor": "leather",
                         "arrows": "arrows (20)", "bolts": "crossbow bolts (10)"}.items():
         gear[alias] = gear[name]
+    for material in ("silver", "wooden", "gold", "iron"):
+        for symbol in ("holy symbol", "unholy symbol"):
+            gear[f"{material} {symbol}"] = gear[f"holy symbol ({material})"]
+    gear["backpack"] = gear["backpack (common)"]
+    gear["bullets"] = gear["sling bullets (10)"]
+    gear["tanglefoot bags"] = gear["tanglefoot bag"]
     for item in load("magic_items"):
         name = normalize(item["name"])
+        # The magic item index also lists ioun stones by color alone.
+        if "Ioun%20Stone" in item["url"] and " " not in name:
+            continue
         gear[name] = item["url"]
+        if name.startswith("ring of wizardry (type "):
+            gear[name.replace("(type ", "").rstrip(")")] = item["url"]
         gear[re.sub(r" \((\+\d+)\)$", r" \1", name)] = item["url"]
 
     rules = load("monster_rules")
@@ -133,17 +147,19 @@ def parts(text, groups, links):
         yield text[cursor:], None
 
 
+def stat_label(label, links):
+    if label.casefold() in LABELS:
+        return [(label, targets()["abilities"][LABELS[label.casefold()]])]
+    return parts(label, ("abilities",), links)
+
+
 def monster_fields(section):
     heading = section["heading"].casefold()
     links = {normalize(name): url for name, url in section.get("links", {}).items()}
-    abilities = targets()["abilities"]
     for label, value in section["fields"]:
-        key = label.casefold()
         if heading.startswith('creatures in "'):
             label_parts = parts(label, ("creatures",), links)
-        elif key in LABELS:
-            label_parts = [(label, abilities[LABELS[key]])]
         else:
-            label_parts = parts(label, ("abilities",), links)
-        value_parts = parts(value, field_groups(heading, key, value), links)
+            label_parts = stat_label(label, links)
+        value_parts = parts(value, field_groups(heading, label.casefold(), value), links)
         yield label_parts if label else (), value_parts if value else ()

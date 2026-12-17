@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% from 'components.html' import csrf_input, icon %}
-{% block extra_head %}<link rel="stylesheet" href="/static/catalog.css">{% endblock %}
+{% from 'components.html' import csrf_input, icon, linked %}
+{% block extra_head %}<link rel="stylesheet" href="/static/catalog.css?v=codex-links">{% endblock %}
 {% macro add_button(key, name) %}
 <form method="post" action="{{ base }}">
   {{ csrf_input(csrf) }}<input type="hidden" name="npc_key" value="{{ key }}">
@@ -16,8 +16,10 @@
 <div class="page-heading">
   <div>
     <h1>{{ entry.name if entry else 'NPC Codex' }}</h1>
-    {% if entry %}<p>{{ entry.ancestry }} · {{ class_label(entry) }}{% if entry.cr %} · CR {{ entry.cr }} · {{ '{:,}'.format(entry.xp_award) }} XP{% else %} · Effective druid level {{ entry.companion_level }}{% endif %}</p>
-    <p>Pathfinder RPG NPC Codex, p. {{ entry.page }}</p>
+    {% if entry %}<p>{{ linked(references.ancestry) }} · {{ linked(references.classes) }}{% if entry.cr %} · CR {{ entry.cr }} · {{ '{:,}'.format(entry.xp_award) }} XP{% else %} · Effective druid level {{ entry.companion_level }}{% endif %}</p>
+    <p>Pathfinder RPG NPC Codex, p. {{ entry.page }}
+      {% if references.source %} · <a href="{{ references.source }}" target="_blank" rel="noopener noreferrer">View on Archives of Nethys {{ icon('arrow') }}</a>{% endif %}
+    </p>
     {% elif campaign %}<p>Add a copy to {{ campaign.name }}.</p>{% endif %}
   </div>
   {% if entry and campaign %}{{ add_button(entry_key, entry.name) }}
@@ -26,12 +28,12 @@
 {% if not campaign %}{% include 'admin_tabs.html' %}{% endif %}
 {% if entry %}
 <div class="stack">
-  {% for section, fields in entry.sections.items() if fields %}
+  {% for section, fields in references.sections.items() if fields %}
   <section class="card padded">
     <h2>{{ section }}</h2>
     <dl>
       {% for label, detail in fields %}
-      <dt><strong>{{ label }}</strong></dt><dd>{{ detail }}</dd>
+      <dt><strong>{{ linked(label) }}</strong></dt><dd>{{ linked(detail) }}</dd>
       {% endfor %}
     </dl>
   </section>
