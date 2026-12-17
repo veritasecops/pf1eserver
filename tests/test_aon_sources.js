@@ -75,3 +75,13 @@ test('dropdown sources sit outside the picker and requests stay bounded', async 
   assert.ok(h.links.every(link => link.picker.nextSibling.textContent === 'Source: Book One pg. 1'));
   assert.ok(h.links.every(link => link.nextSibling === null));
 });
+
+test('inline monster links keep citations in tooltips', async () => {
+  const h = harness();
+  const link = h.node('https://www.aonprd.com/FeatDisplay.aspx?ItemName=Dodge');
+  link.dataset = {inlineSource: ''};
+  h.links.push(link);
+  await h.settle();
+  assert.equal(link.title, 'Source: Book One pg. 1');
+  assert.equal(link.nextSibling, null);
+});

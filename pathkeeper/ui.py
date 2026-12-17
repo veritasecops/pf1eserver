@@ -6,9 +6,10 @@ from .database import commit
 from .security import ROLES, flash
 from .aon_sources import catalog_sources, source_note
 from .models import RuleCatalog
+from .monster_links import monster_fields
 
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
-templates.env.globals.update(roles=ROLES)
+templates.env.globals.update(roles=ROLES, monster_fields=monster_fields)
 templates.env.filters["initials"] = lambda value: "".join(word[0] for word in value.split()[:2]).upper()
 templates.env.filters["date"] = lambda value: value.strftime("%b %d, %Y") if value else "Never"
 

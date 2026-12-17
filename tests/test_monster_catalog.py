@@ -75,6 +75,7 @@ def test_admin_monster_browsing_and_details(env):
     for section in ("Defense", "Offense", "Statistics", "Ecology", "Special Abilities", "Description", "Void Zombie"):
         assert section in detail.text
     assert "15 (2d8+6)" in detail.text
+    assert 'href="https://www.aonprd.com/FeatDisplay.aspx?ItemName=Improved%20Initiative"' in detail.text
     assert "https://www.aonprd.com/MonsterDisplay.aspx?ItemName=Akata" in detail.text
     assert f'{path}?letter=A&amp;q=akata&amp;page=2' in detail.text
     assert admin.get(f"{path}/missing").status_code == 404
@@ -83,3 +84,43 @@ def test_admin_monster_browsing_and_details(env):
     assert old_list.status_code == 303 and old_list.headers["location"] == f"{path}?letter=A&q=akata"
     old_detail = admin.get(f"/administration/catalog/monsters/{key}", params={"letter": "A"})
     assert old_detail.status_code == 303 and old_detail.headers["location"] == f"{detail_path}?letter=A"
+
+
+def test_monster_field_links_preserve_text_and_context():
+    from pathkeeper.monster_links import monster_fields
+
+    section = {"heading": "Offense", "fields": [
+        ["Melee", "+1 longsword +8 (1d8+4), 2 claws +2 (1d4 plus grab)"],
+        ["Feats", "Improved InitiativeB, Weapon Focus (longsword)"],
+        ["Skills", "Fly +10, Stealth +7"],
+        ["", "3/day—fly, greater invisibility, protection from evilD"],
+        ["Other Gear", "cloak of resistance +2"],
+    ]}
+    links = {}
+    for field, rendered in zip(section["fields"], monster_fields(section), strict=True):
+        for original, segments in zip(field, rendered, strict=True):
+            parts = list(segments)
+            assert "".join(text for text, url in parts) == original
+            links.update((text, url) for text, url in parts if url)
+    assert "EquipmentWeaponsDisplay.aspx" in links["longsword"]
+    assert "FeatDisplay.aspx" in links["Improved Initiative"]
+    assert "Skills.aspx" in links["Fly"]
+    assert "SpellDisplay.aspx" in links["fly"]
+    assert "Invisibility,%20Greater" in links["greater invisibility"].replace("%2C", ",")
+    assert "SpellDisplay.aspx" in links["protection from evil"]
+    assert "Magic" in links["cloak of resistance +2"]
+    assert links["grab"].endswith("UMR.aspx?ItemName=Grab")
+
+
+def test_monster_import_retains_only_aon_references():
+    from pathkeeper.monster_links import monster_fields
+
+    section, = detail_sections("""
+    <span id="MainContent_DataListFeats_Label1_0"><h3>Statistics</h3>
+    <b>SQ</b> <a href="Rules.aspx?ID=85">example rule</a>,
+    <a href="//example.com/a">outside</a>, <a href="javascript:alert(1)">unsafe</a>
+    </span></td>""")
+    assert section["links"] == {"example rule": "https://www.aonprd.com/Rules.aspx?ID=85"}
+    assert list(next(monster_fields(section))[1])[0] == ("example rule", section["links"]["example rule"])
+    section["fields"][0][1] = "custom ability"
+    assert list(next(monster_fields(section))[1]) == [("custom ability", None)]

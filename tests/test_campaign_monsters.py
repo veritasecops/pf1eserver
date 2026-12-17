@@ -72,6 +72,7 @@ def test_campaign_monster_index_adds_separate_copies_and_keeps_them_scoped(env):
     assert "Wounded Akata" in updated and "9 (2d8+6)" in updated and "Found in the ruins." in updated
     assert f'href="{edit}#campaign-monster-notes">Edit notes</a>' in updated
     other_copy = gm.get(f"{index}/roster/{ids[1]}").text
+    assert 'href="https://www.aonprd.com/Skills.aspx?ItemName=Stealth"' in other_copy
     assert "15 (2d8+6)" in other_copy and "Found in the ruins." not in other_copy
     assert "15 (2d8+6)" in gm.get(f"{index}/{key}").text
     assert gm.get(f"/campaigns/{other_campaign.id}/monsters/roster/{ids[0]}").status_code == 404

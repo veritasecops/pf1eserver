@@ -12,6 +12,11 @@
   }
 
   function display(link, source) {
+    // Keep citations out of the middle of comma-separated stat lines.
+    if (link.dataset?.inlineSource !== undefined) {
+      link.title = source ? `Source: ${source}` : '';
+      return;
+    }
     const target = link.closest('.dropdown-picker') || link;
     let citation = citations.get(link);
     if (!citation && target.nextElementSibling?.matches('small[data-reference-source]')) {

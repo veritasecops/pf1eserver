@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import re
 from string import ascii_uppercase
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urljoin
 
 
 BASE = "https://www.aonprd.com/"
@@ -81,6 +81,17 @@ def section_fields(html, section):
     return fields
 
 
+def section_links(body):
+    """Keep AoN references separate from editable plain-text stat fields."""
+    links = {}
+    for href, content in re.findall(r"""<a\b[^>]*?\bhref=["']([^"']+)["'][^>]*>(.*?)</a>""", body, re.I | re.S):
+        url = urljoin(BASE, unescape(href)).replace(" ", "%20")
+        name = plain(content)
+        if name and url.startswith((BASE, "https://aonprd.com/")):
+            links[name] = url
+    return links
+
+
 def detail_sections(html):
     sections = []
     for block in BLOCK.findall(html):
@@ -92,7 +103,9 @@ def detail_sections(html):
             end = headings[index + 1].start() if index + 1 < len(headings) else len(block)
             body = block[heading.end():end]
             group = "overview" if heading[1] == "2" and re.search(r"\bCR\s", title) else title.casefold()
+            links = section_links(body)
             sections.append({"heading": title, "level": int(heading[1]), "fields": section_fields(body, group),
+                             **({"links": links} if links else {}),
                              **({"source_detail": True} if group not in STAT_SECTIONS else {})})
     return sections
 

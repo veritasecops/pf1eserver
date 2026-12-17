@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
 {% from 'components.html' import icon %}
-{% block extra_head %}<link rel="stylesheet" href="/static/monsters.css?v=2">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/monsters.css?v=3">{% endblock %}
+{% macro linked(parts) -%}
+  {%- for text, url in parts -%}
+    {%- if url -%}<a data-inline-source href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ text }}</a>
+    {%- else -%}{{ text }}{%- endif -%}
+  {%- endfor -%}
+{%- endmacro %}
 {% block content %}
 {% if not campaign %}{% include 'admin_tabs.html' %}{% endif %}
 <a class="text-button back-link" href="{{ back }}">{{ icon('back') }}{{ back_label|default('Back to Monsters') }}</a>
@@ -28,8 +34,8 @@
       <h2>{{ section.heading }}</h2>
       {% if section.fields %}
         <ul class="monster-fields">
-        {% for label, value in section.fields %}
-          {% if label or value %}<li>{% if label %}<strong>{{ label }}</strong>{% endif %}{% if value %}{{ value }}{% endif %}</li>{% endif %}
+        {% for label, value in monster_fields(section) %}
+          {% if label or value %}<li>{% if label %}<strong>{{ linked(label) }}</strong>{% endif %}{% if value %}{{ linked(value) }}{% endif %}</li>{% endif %}
         {% endfor %}
         </ul>
       {% endif %}

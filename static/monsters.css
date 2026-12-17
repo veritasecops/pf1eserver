@@ -53,6 +53,12 @@
   border-bottom: 1px solid var(--line);
 }
 
+.monster-fields a {
+  color: var(--violet);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
 .monster-fields strong {
   margin-right: .4em;
 }
