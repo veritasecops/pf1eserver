@@ -1,6 +1,6 @@
 ## Check service health
 
-Open /health to verify the database connection. Inspect the PHP error log and scheduled worker log for errors. Public help works independently of the database.
+Open /pathkeeper/health on Yonkovator or /health on a dedicated host to verify the database connection. Inspect the PHP error log and scheduled worker log for errors. Public help works independently of the database.
 
 ## Backups and recovery
 

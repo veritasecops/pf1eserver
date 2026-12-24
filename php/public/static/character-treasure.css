@@ -11,7 +11,7 @@
 .treasure-chest:focus-visible .chest-coins { opacity:1; }
 .treasure-chest:focus-visible,.treasure-text-trigger:focus-visible { outline:2px solid #94542b; outline-offset:3px; }
 .treasure-text-trigger { padding:0; border:0; background:transparent; color:#632c23; font:inherit; text-decoration:underline; cursor:pointer; }
-.treasure-dialog { width:min(430px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid #ad8955; border-radius:5px; background:#f7edda url('/static/images/parchment.jpg') center/cover; color:#37271b; box-shadow:0 20px 70px #1c0b08aa; }
+.treasure-dialog { width:min(430px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid #ad8955; border-radius:5px; background:#f7edda url('images/parchment.jpg') center/cover; color:#37271b; box-shadow:0 20px 70px #1c0b08aa; }
 .treasure-dialog::backdrop { background:#180b08b8; }
 .character-treasure { width:min(720px,calc(100vw - 32px)); }
 .treasure-modal-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }

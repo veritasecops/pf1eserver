@@ -18,7 +18,7 @@
 }
 
 body {
-  background: linear-gradient(#e8d8b64d, #e8d8b64d), url("/static/images/parchment.jpg") repeat;
+  background: linear-gradient(#e8d8b64d, #e8d8b64d), url("images/parchment.jpg") repeat;
   background-size: auto, 640px 640px;
 }
 h1, h2, h3, h4, .brand strong, .stat-card strong, .pw-stat-row strong {
@@ -34,7 +34,7 @@ h3 { font-size:var(--font-size-subheading); }
 }
 .overline, .eyebrow { font-size:var(--font-size-caption); }
 .card, .stat-card, .pw-choice, .pw-class-choice, .pw-ability {
-  background: #f6ead0 url("/static/images/parchment.jpg") repeat;
+  background: #f6ead0 url("images/parchment.jpg") repeat;
   background-size: 640px 640px;
   border-color: var(--line);
   border-radius: 3px;
@@ -127,7 +127,7 @@ input::placeholder { color: #816e56; opacity: 1; }
 
 /* Oxblood leather and brass navigation. */
 .sidebar {
-  background: linear-gradient(100deg, #210d09ec, #40130df5), url("/static/images/parchment.jpg") repeat;
+  background: linear-gradient(100deg, #210d09ec, #40130df5), url("images/parchment.jpg") repeat;
   background-size: auto, 640px 640px;
   color: #dfc69e;
   border-right: 3px double #a47a3a;
@@ -164,7 +164,7 @@ input::placeholder { color: #816e56; opacity: 1; }
 
 /* Large illustration on the welcome page; quieter paper for working screens. */
 .adventure-heading, .pw-heading, .campaign-hero {
-  background: linear-gradient(90deg, #251109ed, #31150bbf 55%, #24120b26), url("/static/images/citadel-dusk.jpg") center 45% / cover;
+  background: linear-gradient(90deg, #251109ed, #31150bbf 55%, #24120b26), url("images/citadel-dusk.jpg") center 45% / cover;
   border: 1px solid #a77d3b;
   border-bottom: 3px double #d3ac62;
   border-radius: 3px;
@@ -182,7 +182,7 @@ input::placeholder { color: #816e56; opacity: 1; }
 .pw-heading .pw-save-dot { background: #c3ce8d; }
 .campaign-cover, .campaign-card:nth-child(3n+2) .campaign-cover, .campaign-card:nth-child(3n+3) .campaign-cover {
   height: 165px;
-  background: linear-gradient(0deg, #30120c80, #30120c08), url("/static/images/citadel-dusk.jpg") center 40% / cover;
+  background: linear-gradient(0deg, #30120c80, #30120c08), url("images/citadel-dusk.jpg") center 40% / cover;
   border-bottom: 3px double #a98549;
 }
 .campaign-card:nth-child(3n+2) .campaign-cover { background-position: center, left 55%; }
@@ -211,7 +211,7 @@ td .secondary-text, .table-footer, .mfa-status, .search-input .icon { color: #70
 
 /* Sign-in becomes the cover of an adventure book. */
 .login-story {
-  background: linear-gradient(0deg, #210e08ed 0%, #25120980 45%, #25120926 70%, #210e08b3 100%), url("/static/images/citadel-dusk.jpg") 62% center / cover;
+  background: linear-gradient(0deg, #210e08ed 0%, #25120980 45%, #25120926 70%, #210e08b3 100%), url("images/citadel-dusk.jpg") 62% center / cover;
   border-right: 3px double #c49b56;
   color: #fff0cf;
 }
@@ -222,7 +222,7 @@ td .secondary-text, .table-footer, .mfa-status, .search-input .icon { color: #70
 .login-story-copy p { color: #f0dabc; }
 .login-pills span { color: #f0d8ac; border-color: #d3ac6280; border-radius: 2px; background: #29130f80; }
 .login-story > footer { color: #dec18a; }
-.login-panel { background: linear-gradient(#f4e8cd99, #f4e8cd99), url("/static/images/parchment.jpg") repeat; background-size: auto, 640px 640px; }
+.login-panel { background: linear-gradient(#f4e8cd99, #f4e8cd99), url("images/parchment.jpg") repeat; background-size: auto, 640px 640px; }
 .login-card { padding: 30px 0; border-top: 3px double #b38b48; border-bottom: 3px double #b38b48; }
 .login-card .text-button.reveal-password, .login-security { color: #775538; }
 .login-footer { font-size:var(--font-size-caption); letter-spacing: .5px; }

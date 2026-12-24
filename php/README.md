@@ -1,6 +1,33 @@
 # Pathkeeper for PHP and MySQL
 
-Copy this entire directory, including hidden files, `vendor/`, `data/` and `public/static/`. Serve **only `public/`** at the root of a dedicated HTTPS host, for example `https://table.example.com/`. The app uses root-relative URLs. Never serve the project directory, database credentials, migration settings, or stored PDFs.
+## Install at https://www.yonkovator.com/pathkeeper
+
+Copy the **contents** of this folder into the site's `pathkeeper/` directory, including both hidden `.htaccess` files. The layout should include the following files.
+
+```text
+pathkeeper/
+    .htaccess
+    bootstrap.php
+    public/
+        .htaccess
+        index.php
+        static/
+    app/
+    bin/
+    data/
+    vendor/
+    views/
+```
+
+The outer .htaccess sends requests to public/index.php and serves /pathkeeper/static/ from public/static/. Direct requests for private files and /pathkeeper/public/ are blocked. Apache may add a trailing slash to /pathkeeper. No change to the main domain's document root is required.
+
+**Before uploading credentials or private data**, confirm Apache 2.4.8+ honors .htaccess with mod_rewrite and AllowOverride FileInfo Options. Open `/pathkeeper/help` and confirm `/pathkeeper/schema.sql` and `/pathkeeper/app/routes.json` return 403 or 404. If either file downloads, stop and fix the hosting configuration. If the main site's rewrite rules intercept these requests, add the following exception to the main site's .htaccess after RewriteEngine On and before its catch-all rule. Use L here so the subdirectory rules still run.
+
+```apache
+RewriteRule ^pathkeeper(?:/|$) - [L]
+```
+
+Set **Application Base URL** in Administration → Email Configuration to `https://www.yonkovator.com/pathkeeper`. Use the same URL in migration.php. All commands below run from the directory containing bootstrap.php.
 
 The server runs PHP and MySQL. The PHP libraries and browser assets are included. Deployment needs no package manager, build step, Python, Node.js, or external PDF programs.
 
@@ -56,7 +83,7 @@ REVOKE CREATE, INDEX, REFERENCES ON pathkeeper_php.* FROM 'pathkeeper_php'@'loca
 
 ## 4. Serve and verify
 
-Set the web document root to the absolute path ending in `/php/public`. On Apache enable mod_rewrite and allow the supplied .htaccess rules (Options and FileInfo). On nginx point PHP-FPM at `public/index.php`, serve `/static/` directly, and route other paths to that front controller. Deny dotfiles. Example nginx directives inside the HTTPS server block follow. Adjust the root and PHP socket for your host.
+For the Yonkovator installation, use the subdirectory instructions above. The following dedicated-host configuration is optional. Only for a separate host serving the app at its root, set the document root to the absolute path ending in `/php/public`. On Apache enable mod_rewrite and allow the supplied .htaccess rules (Options and FileInfo). On nginx point PHP-FPM at `public/index.php`, serve `/static/` directly, and route other paths to that front controller. Deny dotfiles. Example nginx directives inside the HTTPS server block follow. Adjust the root and PHP socket for your host.
 
 ```nginx
 root /srv/pathkeeper/php/public;
@@ -80,13 +107,13 @@ For local testing only, from this folder, run the following and open http://127.
 php -d memory_limit=512M -d max_input_vars=3500 -d upload_max_filesize=500M -d post_max_size=501M -S 127.0.0.1:8080 -t public public/index.php
 ```
 
-Check `/health` for JSON with status ok. Test login, create a campaign, finish a character, change a sheet field, reload and confirm it persisted. Check that another Player cannot open that character.
+Check `https://www.yonkovator.com/pathkeeper/health` (or `/health` on a dedicated host) for JSON with status ok. Test login, create a campaign, finish a character, change a sheet field, reload and confirm it persisted. Check that another Player cannot open that character.
 
 - **Mail and cleanup**. Run `php bin/worker.php` once a minute with cron as the application account. Example cron entry follows. The worker takes a database lock, processes up to 25 messages, retries file cleanup and clears expired sessions. Review the Application Base URL before enabling delivery in Administration. Send a test only to an address you control.
 - **Rulebooks**. Upload a PDF as an Admin. Keep one Admin library tab open until preparation finishes. The browser uses local PDF.js and Tesseract.js assets to render pages, extract text and perform English OCR. Reopen the library to resume. The server retains private originals, page JPEGs, covers and the MySQL search index. Allow extra disk space for page images. The browser processes the PDF in memory. A 500 MB file may exceed the browser's available memory. Search indexes the first 16,000 characters of each page.
 
 ```cron
-* * * * * /usr/bin/php /srv/pathkeeper/php/bin/worker.php
+* * * * * /usr/bin/php /absolute/path/to/pathkeeper/bin/worker.php
 ```
 
 ## 5. Migrate the current Python installation last

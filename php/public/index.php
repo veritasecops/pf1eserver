@@ -13,7 +13,7 @@ try{
     $response=handleRequest($request);
     $state=$request->state;
     if(isset($state->issue_cookie)||isset($state->clear_cookie)){
-        setcookie('pathkeeper_php',$state->issue_cookie??'',['expires'=>isset($state->clear_cookie)?1:time()+$state->cookie_lifetime,'secure'=>pk_settings()->secure_cookies,'httponly'=>true,'samesite'=>'Lax','path'=>'/']);
+        setcookie('pathkeeper_php',$state->issue_cookie??'',['expires'=>isset($state->clear_cookie)?1:time()+$state->cookie_lifetime,'secure'=>pk_settings()->secure_cookies,'httponly'=>true,'samesite'=>'Lax','path'=>sitePrefix() ?: '/']);
     }
     http_response_code($response->status_code);
     header('Content-Type: '.$response->media_type);

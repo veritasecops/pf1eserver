@@ -1,6 +1,6 @@
 ## Prepare PHP and MySQL
 
-Copy the complete PHP release, including hidden files, data, vendor and public assets. Point a dedicated HTTPS host at the public directory only. Use PHP 8.2 or later and MySQL 8 with InnoDB. Run these commands from the application folder to check the PHP extensions and generate a private instance key.
+Copy the complete PHP release, including hidden files, data, vendor and public assets. For the Yonkovator site place the complete release under pathkeeper/ and follow the .htaccess checks in README.md before adding credentials. Use PHP 8.2 or later and MySQL 8 with InnoDB. Run these commands from the application folder to check the PHP extensions and generate a private instance key.
 
 ```sh
 php -d memory_limit=512M bin/check.php

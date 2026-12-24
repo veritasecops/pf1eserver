@@ -21,7 +21,7 @@ class UploadFile{
 class Request{
     public $url,$state,$cookies,$client,$headers,$query_params,$method,$posted;
     function __construct(){
-        $this->url=(object)['path'=>rawurldecode(explode('?',$_SERVER['REQUEST_URI'])[0])];
+        $this->url=(object)['path'=>routePath()];
         $this->state=new stdClass;
         $this->cookies=new Bag($_COOKIE);
         $this->client=(object)['host'=>$_SERVER['REMOTE_ADDR']??'local'];
@@ -60,10 +60,18 @@ class Response{
     function __construct(public $body,public $status_code,public $headers,public $media_type){}
 }
 function pk_Response($content,$status_code=200,$headers=null,$media_type='text/plain; charset=utf-8'){return new Response($content,$status_code,$headers??new Bag,$media_type);}
-function pk_JSONResponse($content,$status_code=200,$headers=null){return pk_Response(pk_json_dumps($content),$status_code,$headers,'application/json');}
+function pk_JSONResponse($content,$status_code=200,$headers=null){
+    // Only top-level response destinations are app URLs. Nested URLs can be user data.
+    if ($content instanceof Bag || is_array($content)) {
+        foreach (['location', 'url'] as $field) {
+            if (is_string($content[$field] ?? null)) $content[$field] = siteUrl($content[$field]);
+        }
+    }
+    return pk_Response(pk_json_dumps($content),$status_code,$headers,'application/json');
+}
 function pk_PlainTextResponse($content,$headers=null){return pk_Response($content,headers:$headers);}
 function pk_FileResponse($path,$media_type){return pk_Response(file_get_contents($path),media_type:$media_type);}
-function pk_RedirectResponse($url,$status_code=303){return pk_Response('',$status_code,new Bag(['Location'=>$url]));}
+function pk_RedirectResponse($url,$status_code=303){return pk_Response('',$status_code,new Bag(['Location'=>siteUrl($url)]));}
 function dispatch($request){
     $path=$request->url->path;
     $task=str_starts_with($path,'/api/book-tasks/');

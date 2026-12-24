@@ -1,33 +1,28 @@
 <?php
 
 function notifications__normalize_base_url($value) {
-    $value = method($value, 'strip');
-    if (truth(!truth($value))) {
-        return '';
+    $value = trim($value);
+    if ($value === '') return '';
+    $url = parse_url($value);
+    $path = $url['path'] ?? '';
+    if (!$url || !in_array(strtolower($url['scheme'] ?? ''), ['http','https'], true)
+        || empty($url['host']) || isset($url['user']) || isset($url['pass'])
+        || isset($url['query']) || isset($url['fragment']) || ($url['port'] ?? 1) < 1
+        || preg_match('/[\x00-\x20\x7f]/', $value)
+        || !in_array($path, ['', '/', PATHKEEPER_MOUNT, PATHKEEPER_MOUNT.'/'], true)) {
+        throw new HttpFailure(422, 'Enter an HTTP or HTTPS site URL, optionally ending in /pathkeeper.');
     }
-    try {
-        $url = pk_urlsplit($value);
-        if (truth(((truth($_v = op('NotIn', attr($url, 'scheme'), new Bag(['http', 'https'], 'set')))) ? $_v : ((truth($_v = !truth(attr($url, 'hostname')))) ? $_v : ((truth($_v = attr($url, 'username'))) ? $_v : ((truth($_v = attr($url, 'password'))) ? $_v : ((truth($_v = op('NotIn', attr($url, 'path'), new Bag(['', '/'], 'set')))) ? $_v : ((truth($_v = attr($url, 'query'))) ? $_v : ((truth($_v = attr($url, 'fragment'))) ? $_v : ((truth($_v = op('Eq', attr($url, 'port'), 0))) ? $_v : pk_any((function() use (&$value) { $_out = new Bag([], 'list'); foreach (seq($value) as $char) { $_out[] = ((truth($_v = method($char, 'isspace'))) ? $_v : op('Lt', pk_ord($char), 32)); } return $_out; })()))))))))))) {
-            throw new ValueError();
+    $host = $url['host'];
+    if (!filter_var(trim($host, '[]'), FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+        $host = idn_to_ascii($host);
+        if (!$host || !filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            throw new HttpFailure(422, 'Enter a valid site hostname.');
         }
-        $host = method(method(method(attr($url, 'hostname'), 'encode', 'idna'), 'decode', 'ascii'), 'lower');
-        if (truth(op('In', ':', $host))) {
-            pk_ipaddress_IPv6Address($host);
-            $host = ('[' . fmt($host, null) . ']');
-        } else {
-            if (truth(!truth(pk_all((function() use (&$host) { $_out = new Bag([], 'list'); foreach (seq(method(method($host, 'rstrip', '.'), 'split', '.')) as $part) { $_out[] = pk_re_fullmatch('[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', $part); } return $_out; })())))) {
-                throw new ValueError();
-            }
-        }
-        $netloc = op('Add', $host, (truth(attr($url, 'port')) ? (':' . fmt(attr($url, 'port'), null)) : ''));
-        $result = pk_urlunsplit(new Bag([attr($url, 'scheme'), $netloc, '', '', ''], 'list'));
-        if (truth(op('Gt', pk_len($result), 300))) {
-            throw new ValueError();
-        }
-        return $result;
-    } catch (ValueError|TypeError|JsonException|OutOfBoundsException $_error) {
-        throw pk_HTTPException(422, 'Use an Application Base URL such as https://table.example.com, without a path, credentials, query, or fragment.');
     }
+    $origin = strtolower($url['scheme'].'://'.$host).(isset($url['port']) ? ':'.$url['port'] : '');
+    $result = $origin.(rtrim($path, '/') ?: sitePrefix());
+    if (strlen($result) > 300) throw new HttpFailure(422, 'The site URL exceeds 300 characters.');
+    return $result;
 }
 
 function notifications__email_ready($db) {
@@ -37,7 +32,8 @@ function notifications__email_ready($db) {
 
 function notifications__application_link($db, $path) {
     $config = method($db, 'get', model('EmailConfiguration'), 1);
-    return (truth(((truth($_v = $config)) ? attr($config, 'public_base_url') : $_v)) ? op('Add', attr($config, 'public_base_url'), $path) : $path);
+    if (!$config?->public_base_url) return siteUrl($path);
+    return notifications__normalize_base_url($config->public_base_url).$path;
 }
 
 function notifications__invalidate_tokens($db, $user_id, $purposes = null) {

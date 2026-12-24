@@ -1,4 +1,5 @@
-const root = '/static/books/';
+const root = new URL('./', import.meta.url).href;
+const tasksUrl = document.documentElement.dataset.basePath + '/api/book-tasks';
 let engine, ocr;
 async function pdfEngine() {
   if (!engine) {
@@ -41,7 +42,7 @@ async function recognize(canvas) {
   return (await ocr.recognize(canvas)).data.text;
 }
 async function prepare(job, csrf, status) {
-  const url = '/api/book-tasks/'+job.book_id;
+  const url = tasksUrl+'/'+job.book_id;
   const send = async values => {
     const form = new FormData();
     for (const [key,value] of Object.entries({csrf,generation:job.generation,...values})) form.append(key,value);
@@ -78,7 +79,7 @@ async function prepare(job, csrf, status) {
   } finally { await pdf.destroy(); }
 }
 async function processQueue() {
-  const response = await fetch('/api/book-tasks');
+  const response = await fetch(tasksUrl);
   if (!response.ok || response.redirected) return;
   const {jobs,csrf} = await response.json();
   if (!jobs.length) return;

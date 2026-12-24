@@ -4,7 +4,7 @@ $c['icon'] = $macros['icon'];
 $c['csrf_input'] = $macros['csrf_input'];
 $c['role_badge'] = $macros['role_badge'];
 echo '
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3b100c"><meta name="description" content="Pathkeeper, your Pathfinder First Edition campaign workspace."><title>';
+<!doctype html><html lang="en" data-base-path="' . escaped(sitePrefix()) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3b100c"><meta name="description" content="Pathkeeper, your Pathfinder First Edition campaign workspace."><title>';
 echo escaped(($c['title'] ?? null));
 echo ' · Pathkeeper</title><link rel="icon" href="/static/mark.svg"><link rel="stylesheet" href="/static/style.css?v=campaign-character-dialog">';
 if (isset($blocks['extra_head'])) { $blocks['extra_head']($c); } else {

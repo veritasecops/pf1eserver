@@ -54,7 +54,7 @@ function pk_templates_TemplateResponse($request,$name,$context,$status_code=200)
     $level=ob_get_level();ob_start();
     try{
         viewFile($name,pairs($context)+['roles'=>setting('security_ROLES'),'monster_fields'=>'monster_links__monster_fields']);
-        return pk_Response(ob_get_clean(),$status_code,media_type:'text/html; charset=utf-8');
+        return pk_Response(mountedHtml(ob_get_clean()),$status_code,media_type:'text/html; charset=utf-8');
     }finally{while(ob_get_level()>$level)ob_end_clean();}
 }
 function help__articles(){

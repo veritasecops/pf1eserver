@@ -1,0 +1,10 @@
+# Apache 2.4.8+ when the whole release lives under /pathkeeper/.
+# Apply this allowlist even inside public/, which has its own rewrite rules.
+Options -Indexes -MultiViews
+RewriteEngine On
+RewriteOptions InheritDownBefore
+
+RewriteRule ^static/([a-zA-Z0-9_-][a-zA-Z0-9_./-]*\.(?:css|js|mjs|wasm|jpg|png|svg|ttf|pfb|icc|bcmap|gz|txt))$ public/static/$1 [END]
+RewriteRule ^(?:$|(?:account|administration|api|campaigns|characters|dice|forgot-password|health|help|invitations|join|login|logout|reset-password|rulebooks|signup|verify-email)(?:/|$)) public/index.php [END]
+# Never serve private files, directory listings, or direct /public/ requests.
+RewriteRule ^ - [F,END]

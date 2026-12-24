@@ -43,7 +43,7 @@
     try {
       const params = new URLSearchParams();
       urls.forEach(url => params.append('url', url));
-      const response = await fetch(`/api/reference-sources?${params}`, {headers: {Accept: 'application/json'}});
+      const response = await fetch(`${document.documentElement.dataset.basePath}/api/reference-sources?${params}`, {headers: {Accept: 'application/json'}});
       if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
       const sources = await response.json();
       for (const url of urls) cache.set(url, typeof sources[url] === 'string' ? sources[url] : '');

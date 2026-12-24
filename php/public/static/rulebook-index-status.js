@@ -9,7 +9,7 @@
           const batch = active.slice(start, start + 50);
           const params = new URLSearchParams();
           batch.forEach(node => params.append('book', node.dataset.rulebookIndex));
-          const response = await fetch(`/rulebooks/index-status?${params}`, {
+          const response = await fetch(`${document.documentElement.dataset.basePath}/rulebooks/index-status?${params}`, {
             headers: {Accept: 'application/json'},
           });
           if (response.redirected || response.status === 401 || response.status === 403) return;

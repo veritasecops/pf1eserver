@@ -32,3 +32,23 @@ check((string)rulebook_search__excerpt('<b>magic</b>',pk_list(['magic']))==='&lt
 check(count(npc_codex__entries())>=388,'NPC catalog');
 check(is_file($root.'/schema.sql')&&is_file($root.'/public/static/books/eng.traineddata.gz'),'Deployment files');
 echo count($routes)." routes, PHP extensions, views, catalogs, rules, search and authenticator checks passed.\n";
+
+// Simulate Apache's original request URI without needing a web server or database.
+$_SERVER['REQUEST_METHOD']='GET';
+$_SERVER['REQUEST_URI']='/pathkeeper/help/signup?q=one';
+check(routePath()==='/help/signup','Subdirectory routing');
+check(siteUrl('/characters/2?edit=1#skills')==='/pathkeeper/characters/2?edit=1#skills','Query and fragment');
+check(siteUrl('/pathkeeper/help')==='/pathkeeper/help','No duplicate mount');
+check(pk_RedirectResponse('/login')->headers['Location']==='/pathkeeper/login','Login redirect');
+check(json_decode(pk_JSONResponse(['location'=>'/characters'])->body)->location==='/pathkeeper/characters','Wizard redirect');
+check(json_decode(pk_JSONResponse(['url'=>'/static/images/a.jpg'])->body)->url==='/pathkeeper/static/images/a.jpg','Image URL');
+$sample='<a href="/help">/help</a><input value="/login"><a href="https://www.aonprd.com/">Rules</a>';
+check(mountedHtml($sample)===str_replace('href="/help"','href="/pathkeeper/help"',$sample),'Preserve user content and external links');
+check(str_contains(handleRequest(new Request)->body,'href="/pathkeeper/static/mark.svg"'),'Subdirectory assets');
+$domain='https://www.yonkovator.com';
+check(notifications__normalize_base_url($domain)===$domain.'/pathkeeper','Mounted email origin');
+check(notifications__normalize_base_url($domain.'/pathkeeper/')===$domain.'/pathkeeper','Explicit email URL');
+$_SERVER['REQUEST_URI']='/help';
+check(siteUrl('/login')==='/login'&&routePath()==='/help'&&mountedHtml($sample)===$sample,'Root installation');
+check(notifications__normalize_base_url($domain.'/pathkeeper')===$domain.'/pathkeeper','CLI migration URL');
+echo "Subdirectory, email and root URL checks passed.\n";

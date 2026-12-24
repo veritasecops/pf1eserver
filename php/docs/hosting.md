@@ -1,6 +1,6 @@
 ## Web server
 
-Use HTTPS and serve only the public directory at the site root. Route application requests to index.php and serve static files directly. The supplied Apache rules require mod_rewrite. See the release README for nginx and PHP settings. Configure the web server to trust only your own proxy and avoid logging private account links.
+For the Apache subdirectory installation, keep both .htaccess files and open `https://www.yonkovator.com/pathkeeper`. For a dedicated host, serve the public directory at the site root. Route application requests to index.php and serve static files directly. The supplied Apache rules require mod_rewrite. See the release README for nginx and PHP settings. Configure the web server to trust only your own proxy and avoid logging private account links.
 
 ## Private files
 

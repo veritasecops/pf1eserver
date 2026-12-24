@@ -48,7 +48,7 @@ $blocks['content'] ??= function($c) use (&$blocks) {
     }
     echo '>Enable email delivery</label>
       ';
-    echo escaped($c['field']('Application Base URL', 'public_base_url', viewAttr(($c['config'] ?? null), 'public_base_url'), 'url', help: 'The address users open, such as https://table.example.com. Every emailed link uses this address.', attrs: 'maxlength="300"'));
+    echo escaped($c['field']('Application Base URL', 'public_base_url', viewAttr(($c['config'] ?? null), 'public_base_url'), 'url', help: 'The address users open, such as https://www.yonkovator.com/pathkeeper. Every emailed link uses this address.', attrs: 'maxlength="300"'));
     echo '
       <label class="field"><span>Delivery provider</span><select name="provider" id="email-provider"><option value="brevo" ';
     if (truth((op('Eq', viewAttr(($c['config'] ?? null), 'provider'), 'brevo')))) {

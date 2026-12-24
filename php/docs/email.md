@@ -8,7 +8,7 @@ The configured service sends welcome/verification emails, account setup links, p
 
 ## Application Base URL
 
-Set **Application Base URL** to the address people use to open this instance, such as `https://table.example.com`. Every emailed verification, password setup/reset, and invitation link uses this value. Enter only the origin, without a path, credentials, query, or fragment. Use the external HTTPS address when your reverse proxy is ready. Changing it affects newly created messages; already sent links keep their original address.
+Set **Application Base URL** to the address people use to open this instance, such as `https://table.example.com`. Every emailed verification, password setup/reset, and invitation link uses this value. For the subdirectory installation enter `https://www.yonkovator.com/pathkeeper`. Omit credentials, query strings and fragments. Use the external HTTPS address when your reverse proxy is ready. Changing it affects newly created messages; already sent links keep their original address.
 
 ## Sender identity
 

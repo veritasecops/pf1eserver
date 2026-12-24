@@ -6,5 +6,5 @@ return [
     'password'=>'',
     'source_key'=>'', // original PF_ENCRYPTION_KEY
     'rulebooks'=>'/private/backup/storage/rulebooks',
-    'public_base_url'=>'https://table.example.com',
+    'public_base_url'=>'https://www.yonkovator.com/pathkeeper',
 ];
