@@ -35,7 +35,7 @@ function harness(equipmentEffects = null) {
   if(equipmentEffects)nodes['sheet-equipment-effects']={textContent:JSON.stringify(equipmentEffects)};
   const browserWindow = { addEventListener: (name, fn) => { windows[name] = fn; } };
   vm.runInNewContext(fs.readFileSync('static/deluxe-sheet.js', 'utf8'), {
-    document: { getElementById: id => nodes[id], querySelector: () => null, querySelectorAll: () => [] },
+    document: { createElement: () => ({}), getElementById: id => nodes[id], querySelector: () => null, querySelectorAll: () => [] },
     window: browserWindow,
     FormData: class {
       constructor() { this.values = Object.fromEntries(Object.entries(fields).map(([key,field]) => [key,field.value])); }
@@ -63,7 +63,7 @@ function harness(equipmentEffects = null) {
     windows.beforeunload(event);
     return event.prevented;
   }
-  return { fields, status, errors, retry, calls, listeners, change, run, response, unsaved, sheet:browserWindow.PathkeeperSheet };
+  return { form, windows, fields, status, errors, retry, calls, listeners, change, run, response, unsaved, sheet:browserWindow.PathkeeperSheet };
 }
 
 test('autosaves are serialized and an older response cannot replace newer typing', async () => {
@@ -172,4 +172,30 @@ test('rapid edits retain the displayed equipment baseline until the matching sav
   h.calls[1].resolve(latest);await second;
   h.change('22');h.run(400);
   assert.equal(h.calls[2].options.headers['X-Equipment-Effects'],'{"ac.armor":"5"}');
+});
+
+test('printing snapshots live values without changing the form or triggering a save', () => {
+  const { form, windows, calls, unsaved } = harness();
+  const copies = new Set();
+  const notes = {
+    value: 'First line\n<literal text>',
+    closest: () => null,
+    after(copy) {
+      copy.remove = () => copies.delete(copy);
+      copies.add(copy);
+    }
+  };
+  const hidden = { closest: () => ({}) };
+  form.querySelectorAll = selector => selector === '.ds-print-value' ? copies : [notes, hidden];
+  windows.beforeprint();
+  assert.equal([...copies][0].textContent, notes.value);
+  notes.value = 'Revised';
+  windows.beforeprint();
+  assert.equal(copies.size, 1);
+  assert.equal([...copies][0].textContent, 'Revised');
+  windows.afterprint();
+  assert.equal(copies.size, 0);
+  assert.equal(notes.value, 'Revised');
+  assert.equal(unsaved(), false);
+  assert.equal(calls.length, 0);
 });

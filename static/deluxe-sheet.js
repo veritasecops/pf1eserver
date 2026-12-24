@@ -260,6 +260,22 @@
   window.addEventListener('beforeunload', event => {
     if (dirty) { event.preventDefault(); event.returnValue = ''; }
   });
+  // Print the current values as flowing text so long entries can cross pages.
+  const clearPrintValues = () => {
+    form.querySelectorAll('.ds-print-value').forEach(value => value.remove());
+  };
+  window.addEventListener('beforeprint', () => {
+    clearPrintValues();
+    for (const field of form.querySelectorAll('.ds-page :is(input[type=text], input[type=number], textarea)')) {
+      if (field.closest('[hidden]')) continue;
+      const value = document.createElement('span');
+      value.className = 'ds-print-value';
+      value.hidden = true;
+      value.textContent = field.value;
+      field.after(value);
+    }
+  });
+  window.addEventListener('afterprint', clearPrintValues);
   document.getElementById('print-sheet').addEventListener('click', () => window.print());
   if (dirty) {
     status.textContent = 'Unsaved changes';
