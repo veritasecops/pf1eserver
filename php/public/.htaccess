@@ -1,0 +1,6 @@
+Options -Indexes -MultiViews
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
+AddType text/javascript .mjs
+AddType application/wasm .wasm
