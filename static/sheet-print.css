@@ -19,9 +19,10 @@ body, .app-layout, .main-layout {
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
-#main-content > :not(.character-sheet-banner, #deluxe-form),
-#deluxe-form > :not(.deluxe-sheet),
-.header-background-controls, .ds-page :is(button, .button, .ds-footer),
+#main-content > :not(.character-sheet-banner, #deluxe-form, .deluxe-bottom),
+#deluxe-form > :not(.deluxe-sheet, .character-sheet-dock),
+.deluxe-toolbar > .row, .deluxe-bottom button,
+.header-background-controls, .ds-page :is(button, .ds-footer),
 .ds-weapon-heading + .ds-equation, #gear-title + p {
   display: none !important;
 }
@@ -99,3 +100,38 @@ body, .app-layout, .main-layout {
 #combat .ds-combat-grid .ds-equation { margin: 4px 0; }
 #combat section[aria-labelledby="sheet-trait-defenses-title"],
 #combat .ds-weapon, #combat .ds-armor { break-inside: avoid; }
+
+/* Keep real anchors in the PDF, including the sheet's section destinations. */
+#deluxe-form .deluxe-toolbar {
+  display: block !important;
+  padding: 6px 12px;
+  margin-bottom: 8px;
+  font-size: .875rem;
+}
+.deluxe-toolbar-context, .sheet-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  max-block-size: none;
+  overflow: visible;
+  padding: 0;
+}
+.sheet-section-nav { margin-top: 4px; justify-content: space-between; }
+#main-content a[href] {
+  color: #762e1d;
+  text-decoration: underline;
+  text-underline-offset: .12em;
+}
+#main-content .ds-campaign-banner a[href] { color: inherit; }
+#main-content a.button[href] {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+  font-size: .875rem;
+}
+#main-content .ds-class-actions, #main-content .deluxe-bottom {
+  display: flex;
+  margin: 6px 0 0;
+}
