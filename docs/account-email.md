@@ -30,13 +30,4 @@ An Admin can check the recipient, purpose, and outcome in Email Configuration. A
 
 ## Server operations
 
-The worker runs as the unprivileged application service account with the managed Python:
-
-```sh
-sudo systemctl status pf1eserver-mail --no-pager
-sudo journalctl -u pf1eserver-mail -n 50 --no-pager
-```
-
-Migration 002 adds account token and outbox tables, email verification fields, and the Application Base URL. It preserves current email credentials, users, campaigns, and existing access. Apply it with `sudo .venv/bin/python -m pathkeeper.manage migrate` before restarting the app and enabling the worker. Install `deploy/pf1eserver-mail.service` in `/etc/systemd/system`, reload systemd, then enable it with `sudo systemctl enable --now pf1eserver-mail`.
-
-Keep the database and matching instance encryption key in backups. Web access logging is disabled in the supplied Uvicorn unit. Configure the external proxy to keep account-link tokens out of its logs and avoid sharing account links through support logs.
+Run `php bin/worker.php` every minute from the application directory. Keep the database and matching config.php together in protected backups. Keep links out of access logs.

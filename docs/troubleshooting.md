@@ -26,8 +26,4 @@ Sign in with the exact invited email. Expired, used, and revoked links cannot be
 
 ## Service will not start
 
-Check `systemctl status pf1eserver`, the service journal, `.env` permissions, the managed Python/virtual-environment paths, and MariaDB availability. The service user must be able to traverse the source directory. The storage path must exist because the hardened unit lists it as writable. Port 8080 must be free.
-
-If HTTPS login immediately returns to the login page, verify cookie configuration and the proxy address. A Secure cookie is not sent over direct HTTP. Verify the reverse proxy targets Uvicorn rather than a removed nginx or PHP service.
-
-Help pages work without querying MariaDB. If help loads but login does not, inspect the database URL, socket, restricted database account, and schema initialization before changing frontend files.
+Check the web document root, PHP extensions and error log. If help loads but login fails, check the MySQL credentials, database privileges and schema initialization. If login repeatedly returns to the sign-in form, verify HTTPS and the secure cookie setting. See [hosting](/help/hosting).

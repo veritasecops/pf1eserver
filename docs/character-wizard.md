@@ -70,7 +70,7 @@ Discarding a draft removes its unfinished data and dice history. A saved charact
 
 ## Server upgrade and sources
 
-Migration 004 removes the retired class-notes and additional-class-skill data from drafts and sheets, and recalculates saved sheets with fixed class skills. Back up and stop the application before migrating. Migration 003 adds the nullable character sheet field, private draft table, and dice-roll table. Existing users, campaigns, email settings, and basic character records are preserved. Apply `sudo .venv/bin/python -m pathkeeper.manage migrate` before restarting Uvicorn. No new runtime package or external graphics service is required.
+The PHP installer includes character sheets, private drafts and roll history. See MIGRATION.md in the release for instructions on importing an existing database.
 
 References: the Archives of Nethys Character Creation rules and class references, and the official legacy Pathfinder Reference Document for ability generation, races, classes, skills, equipment, feats, and combat. The wizard uses rules facts and original help text rather than reproducing class chapters. The main outline is https://www.aonprd.com/Rules.aspx?ID=83 and the legacy rules are https://legacy.aonprd.com/coreRulebook/gettingStarted.html.
 

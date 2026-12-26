@@ -6,31 +6,7 @@
 *.pem
 *.key
 
-# Project-managed Python, uv, and environments.
-.venv/
-venv/
-.python/
-.tools/
-.cache/
-__pycache__/
-*.py[cod]
-*.egg-info/
-build/
-dist/
-
-# Test, coverage, and analysis output.
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.tox/
-.nox/
-.coverage
-.coverage.*
-coverage.xml
-htmlcov/
-
 # Runtime data, private database dumps, and backups.
-/storage/
 /backups/
 *.log
 *.pid
@@ -51,4 +27,7 @@ pathkeeper-*.tar.gz
 /preview*.jpg
 /preview*.png
 
-# Keep uv.lock, .python-version, source, tests, docs, and deployment files tracked.
+/config.php
+/storage/
+/migration.php
+!/schema.sql

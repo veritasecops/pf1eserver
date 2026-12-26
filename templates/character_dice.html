@@ -1,5 +1,0 @@
-{% from 'components.html' import icon %}
-<dialog id="character-dice-dialog" class="character-dice-dialog" aria-labelledby="character-dice-title" data-endpoint="/dice/roll" data-csrf="{{ csrf }}"><header class="character-dice-heading"><h2 id="character-dice-title">Dice Tray</h2><button class="button" type="button" id="close-character-dice" aria-label="Close Dice Tray">×</button></header>
-{% with dice_prefix='floating' %}{% include 'dice_tray.html' %}{% endwith %}
-<details class="character-dice-history"><summary>Recent rolls <span id="character-roll-count">0</span></summary><ol id="character-roll-history"></ol><p>Rolls from this page.</p></details>
-</dialog>

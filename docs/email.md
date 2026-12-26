@@ -8,7 +8,7 @@ The configured service sends welcome/verification emails, account setup links, p
 
 ## Application Base URL
 
-Set **Application Base URL** to the address people use to open this instance, such as `https://table.example.com`. Every emailed verification, password setup/reset, and invitation link uses this value. Enter only the origin, without a path, credentials, query, or fragment. Use the external HTTPS address when your reverse proxy is ready. Changing it affects newly created messages; already sent links keep their original address.
+Set **Application Base URL** to the address people use to open this instance, such as `https://table.example.com`. Every emailed verification, password setup/reset, and invitation link uses this value. For the subdirectory installation enter `https://yonkovator.com/pathkeeper`. Omit credentials, query strings and fragments. Use the external HTTPS address when your reverse proxy is ready. Changing it affects newly created messages; already sent links keep their original address.
 
 ## Sender identity
 
@@ -36,7 +36,7 @@ Brevo can also be used through the SMTP Relay option with its SMTP settings and 
 
 ## Save, replace, remove, or disable
 
-Saving requires your current Admin password and a fresh authenticator code or unused recovery code. Credentials are encrypted in MariaDB with the instance encryption key. Existing values never appear in the browser, manual, activity log, or delivery history.
+Saving requires your current Admin password and a fresh authenticator code or unused recovery code. Credentials are encrypted in MySQL with the instance encryption key. Existing values never appear in the browser, manual, activity log, or delivery history.
 
 Leave a credential field blank to retain its saved value. Enter a new value to replace it. Select the corresponding **Remove saved** checkbox to erase it. Replacing and removing the same credential in one save is rejected.
 
@@ -57,25 +57,8 @@ Automatic messages first appear as **Queued**. The durable background mail servi
 
 Unknown and pending attempts are not retried automatically. Check provider activity before requesting a new account email or creating a replacement invitation. Provider requests have a ten-second timeout for network operations. Bounce webhooks and bulk sending are not installed.
 
-## Upgrade an existing instance
-
-Back up first. Deploy this release's source, apply the additive migration with the managed Python, then restart Uvicorn:
-
-```sh
-cd /opt/pf1eserver
-sudo .venv/bin/python -m pathkeeper.manage backup
-sudo .venv/bin/python -m pathkeeper.manage migrate
-sudo systemctl restart pf1eserver
-```
-
-Migration 001 adds email settings, delivery history, and migration tracking without altering existing accounts or campaigns. Repeating it preserves settings. Fresh installations apply it during `manage init`. The runtime MariaDB user retains only SELECT, INSERT, UPDATE, and DELETE permissions; schema changes require the trusted server operator.
-
-Migration 002 adds the Application Base URL, account email verification fields, single-use account tokens, and the encrypted outbox. Install and enable the supplied `pf1eserver-mail.service`; see [account email operations](/help/account-email). Existing users retain access and existing provider credentials are preserved.
-
 ## Backup and troubleshooting
 
-Back up the database and matching `.env` together. The encryption key protects both authenticator secrets and email credentials. If a credential cannot be decrypted, restore the matching key or re-enter the provider credential. Restart after changing environment configuration.
+Back up the database and matching `config.php` together. The encryption key protects both authenticator secrets and email credentials. If a credential cannot be decrypted, restore the matching key or re-enter the provider credential. Restart after changing environment configuration.
 
 For Brevo errors, check API key permissions, transactional sending approval, verified sender, and quota. For SMTP errors, check DNS or IP, firewall access from the application server, relay IP authorization, port, TLS mode, certificate, username, and relay key. Provider response bodies are intentionally excluded from application messages because they can contain private information.
-
-If the configuration page says initialization is missing, the server operator must run `manage migrate`. Do not grant schema-changing permissions to the web application's database user.

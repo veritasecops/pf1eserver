@@ -1,65 +1,129 @@
-# Pathkeeper 0.2
+# Pathkeeper for PHP and MySQL
 
-Python administration and identity foundation for a Pathfinder First Edition platform. FastAPI + Uvicorn + MariaDB. Python 3.13.18 is installed by uv under `.python`; dependencies live in `.venv` and are locked by `uv.lock`. The service never uses the operating system's Python. No nginx, Apache, PHP, Docker, Node.js, or Homebrew dependency exists.
+## Install at https://yonkovator.com/pathkeeper
 
-## Implemented
+Copy the **contents** of this folder into the site's `pathkeeper/` directory, including both hidden `.htaccess` files. The layout should include the following files.
 
-- MariaDB users with Argon2 passwords and public Player sign-up; no server key or default password. Public registration cannot grant privileged roles.
-- Revocable server-side sessions, rotated opaque cookies, CSRF protection, throttling, and immediate disabled-account enforcement.
-- TOTP enrollment with QR/manual entry, encrypted secrets, replay prevention, one-time hashed recovery codes, and Admin-controlled resets.
-- Admin-only user creation, editing, disable/enable, deletion, role assignment, password resets, and activity log. Admins require TOTP. The last active Admin is protected.
-- Player: full CRUD on owned characters. Game Master: full CRUD on owned campaigns and characters; can view and edit joined members' characters assigned to owned campaigns. Only a character's owner or an Admin can delete it. Admin: all users, campaigns, and characters.
-- Email-bound, single-use, seven-day invitations; revocation and member removal. New characters always belong to the signed-in creator, for every role. Removing membership detaches the member's characters.
-- Basic campaigns and a first-level character wizard with private resumable drafts, server-generated visual d4/d6/d8/d10/d12/d20/d100 rolls, ability generation, core races, core/base/alternate classes, skill budgets, feats, maximum starting HP, starting wealth, starter gear, combat values, descriptions, and spell choices. Third-party class links are excluded. See `/help/character-wizard` for calculations and GM-reviewed choices.
-- Searchable public help, printable articles/full manual, and downloadable manual. Help does not query the database.
-- Administration → Email Configuration: Application Base URL for all emailed links, Brevo HTTPS API or SMTP relay, encrypted write-only credentials, verified TLS, sender/reply-to identity, enable/disable, explicit test sending, and persisted delivery history. See `/help/email`.
-- Automatic welcome/verification, Admin-created account setup, password recovery/change notices, and campaign invitations. One-use expiring account links, unchanged TOTP requirements, session revocation on reset, and an encrypted durable outbox served by `pf1eserver-mail.service`. Queued bodies are erased after the attempt. Ambiguous sends are not retried automatically; no bounce webhook or bulk sending is installed.
-
-## Server
-
-Source: `/opt/pf1eserver`. Origin: `http://10.0.0.154:8080`. Unit: `pf1eserver.service`. Uvicorn runs two workers as the unprivileged `pf1eserver` account. MariaDB listens locally. TLS belongs on the existing external reverse proxy.
-
-Create the first Admin interactively on the server:
-
-```sh
-cd /opt/pf1eserver
-sudo .venv/bin/python -m pathkeeper.manage create-admin
+```text
+pathkeeper/
+    .htaccess
+    bootstrap.php
+    public/
+        .htaccess
+        index.php
+        static/
+    app/
+    bin/
+    data/
+    vendor/
+    views/
 ```
 
-Sign in through `/login` and enroll TOTP. The installer creates no default credentials. With email configured, Admin-created users receive password setup links and public sign-ups verify their address through a welcome email before opening the workspace. `/forgot-password` provides email recovery while retaining existing MFA. Existing accounts keep their prior access after migration. Without email, account creation retains the private temporary-password/immediate-access fallback.
+The outer .htaccess sends requests to public/index.php and serves /pathkeeper/static/ from public/static/. Direct requests for private files and /pathkeeper/public/ are blocked. Apache may add a trailing slash to /pathkeeper. No change to the main domain's document root is required.
 
-For a generated temporary Admin password, use `create-admin --email EMAIL --name NAME --generate-password`. The command prints the password once after saving its hash and requires a password change and TOTP enrollment at first sign-in. Keep that output private.
+**Before uploading credentials or private data**, confirm Apache 2.4.8+ honors .htaccess with mod_rewrite and AllowOverride FileInfo Options. Open `/pathkeeper/help` and confirm `/pathkeeper/schema.sql` and `/pathkeeper/app/routes.json` return 403 or 404. If either file downloads, stop and fix the hosting configuration. If the main site's rewrite rules intercept these requests, add the following exception to the main site's .htaccess after RewriteEngine On and before its catch-all rule. Use L here so the subdirectory rules still run.
 
-## Installation and operation
-
-See `/help/installation`, `/help/hosting`, and `/help/maintenance` in the app, or their source files in `docs/`. They cover clean installation, the managed runtime, service-account permissions, proxy trust, Secure cookies, backup/restore, and local recovery. General official references: [uv Python management](https://docs.astral.sh/uv/guides/install-python/), [Uvicorn settings](https://uvicorn.dev/settings/), and [PyOTP](https://pyauth.github.io/pyotp/).
-
-`.env` contains the database credential and the Fernet key that encrypts TOTP secrets. It is generated locally with root/service-group access, excluded from source, and must be preserved with backups. Changing that encryption key makes existing authenticator secrets unreadable. Set `PF_SECURE_COOKIES=true` after connecting the HTTPS proxy. Configure the unit's trusted forwarded IPs to the actual reverse proxy rather than a wildcard.
-
-```sh
-sudo systemctl status pf1eserver --no-pager
-sudo journalctl -u pf1eserver -n 100 --no-pager
-curl --fail http://127.0.0.1:8080/health
-sudo /opt/pf1eserver/.venv/bin/python -m pathkeeper.manage backup
+```apache
+RewriteRule ^pathkeeper(?:/|$) - [L]
 ```
 
-## Verification
+Set **Application Base URL** in Administration → Email Configuration to `https://yonkovator.com/pathkeeper`. Use the same URL in migration.php. All commands below run from the directory containing bootstrap.php.
+
+The server runs PHP and MySQL. The PHP libraries and browser assets are included. Deployment needs no package manager, build step, Python, Node.js, or external PDF programs.
+
+## 1. Prepare the server
+
+Use PHP 8.2 or newer, with the same extensions for CLI and web requests. Enable PDO MySQL, mbstring, intl, GD (JPEG, PNG, WebP), EXIF, OpenSSL, Sodium, cURL, fileinfo and Argon2id password support. Use MySQL 8 with InnoDB, utf8mb4 and FULLTEXT support. The integration tests here used PHP 8.6 and MariaDB 13.1. Use a current desktop browser for large rulebooks.
+
+Run commands from the copied directory. On shared hosting, use the hosting console or an SSH terminal. Test PHP and the bundled catalogs before installing.
 
 ```sh
-cd /opt/pf1eserver
-sudo .venv/bin/python -m pytest -q
+php -d memory_limit=512M bin/check.php
+php bin/configure.php
 ```
 
-Tests create a temporary MariaDB database/user and seed synthetic accounts, then clean them up. They do not use the production user store. Run as root on the server to permit temporary database provisioning. Browser QA likewise uses a separate, loopback-only temporary instance.
+The second command writes a private `config.php` with a random encryption key. It leaves any existing config intact. Back up the key with the database. It protects authenticator secrets, SMTP credentials and queued mail. Do not regenerate it when deploying updates.
 
-The supplied `manage init` creates the database/tables and a DML-only runtime user using local MariaDB root socket authentication. Existing installations run `sudo .venv/bin/python -m pathkeeper.manage migrate` to apply explicit versioned schema and data migrations. Migration 001 introduces email configuration and delivery history, starts delivery disabled, and preserves existing accounts and campaigns.
+## 2. Create an empty database
 
-Migration 002 adds the Application Base URL, account verification fields, account tokens, and the encrypted outbox. Install `deploy/pf1eserver-mail.service`, reload systemd, and enable `pf1eserver-mail` after migrating. Set the canonical address under Administration → Email Configuration. Link creation does not trust the incoming Host header. Web access logs are disabled; keep tokens out of external proxy logs too. See `/help/account-email` for operation and recovery.
+Use your hosting provider's database panel or run the following as a MySQL operator. Replace the password and match the account host to the PHP host. Choose a unique database name. The app only initializes an empty database.
 
-Migration 003 adds structured first-level sheets, character drafts, and dice history while preserving legacy characters. The visual dice renderer uses local canvas code, no graphics service or new runtime dependency. The server owns random results and final calculations. This builder does not automate all archetype/class-feature effects, every feat/spell prerequisite, proficiency, encumbrance, advancement, or multiclassing; those boundaries are visible in the wizard and manual.
+```sql
+CREATE DATABASE pathkeeper_php CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'pathkeeper_php'@'localhost' IDENTIFIED BY 'REPLACE_WITH_A_LONG_RANDOM_PASSWORD';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, REFERENCES
+ON pathkeeper_php.* TO 'pathkeeper_php'@'localhost';
+```
 
-Email adapters use Python's standard `smtplib` and `urllib` libraries without an additional provider SDK. `pathkeeper.email_delivery.send_email` takes an immutable settings snapshot and returns accepted/failed/unknown; application callers commit attempt state before running it in a worker thread and persist the result afterward. Brevo endpoint and authentication follow the [official API guide](https://developers.brevo.com/docs/send-a-transactional-email). SMTP TLS modes follow the [Python documentation](https://docs.python.org/3.13/library/smtplib.html).
+Edit `config.php`. Set `dsn` to `mysql:host=localhost;dbname=pathkeeper_php;charset=utf8mb4` for local socket access or `mysql:host=127.0.0.1;port=3306;dbname=pathkeeper_php;charset=utf8mb4` for local TCP. Set `user` and `password` to the matching account. Leave `secure_cookies` true for HTTPS. Use false only for a local HTTP trial. Leave `key` unchanged.
 
-Pathfinder is a trademark of Paizo Inc. Pathkeeper is an independent project.
+Make `config.php` readable only by the operator, PHP and the scheduled task. Make `storage/rulebooks/` writable by PHP and the scheduled task. Run the following as the PHP service account, or adjust the owner and group for your host.
 
-Migration 004 removes the retired class-notes and additional-class-skill fields from stored drafts and sheets, and recalculates sheets using each class’s fixed skill list. Any catalog skill can receive ranks; a trained class skill gains +3. Back up, stop the web and mail services, run `sudo .venv/bin/python -m pathkeeper.manage migrate`, then start the services. Draft progress, rank assignments, dice history, and unrelated character data are preserved.
+```sh
+mkdir -p storage/rulebooks
+chmod 700 storage storage/rulebooks
+```
+
+## 3. Initialize the trial or a fresh installation
+
+```sh
+php bin/install.php
+php bin/create-admin.php admin@example.com 'Table Admin'
+```
+
+The installer creates the tables in `schema.sql` and seeds the catalog and settings. The second command prints a temporary password once. Sign in, change the password, enroll your authenticator and store the recovery codes privately. Public registration only creates Players.
+
+After initialization the runtime account needs SELECT, INSERT, UPDATE and DELETE. If you granted the example privileges, remove setup privileges as the operator.
+
+```sql
+REVOKE CREATE, INDEX, REFERENCES ON pathkeeper_php.* FROM 'pathkeeper_php'@'localhost';
+```
+
+**For migration**, keep the trial database separate. Use an empty second database and `php bin/install.php --schema-only` in step 5. The importer preserves original user IDs, so trial accounts and production accounts cannot share the target.
+
+## 4. Serve and verify
+
+For the Yonkovator installation, use the subdirectory instructions above. The following dedicated-host configuration is optional. Only for a separate host serving the app at its root, set the document root to the absolute path ending in `/php/public`. On Apache enable mod_rewrite and allow the supplied .htaccess rules (Options and FileInfo). On nginx point PHP-FPM at `public/index.php`, serve `/static/` directly, and route other paths to that front controller. Deny dotfiles. Example nginx directives inside the HTTPS server block follow. Adjust the root and PHP socket for your host.
+
+```nginx
+root /srv/pathkeeper/public;
+client_max_body_size 501m;
+location ~ /\. { deny all; }
+location /static/ { try_files $uri =404; }
+location / { try_files $uri /index.php?$query_string; }
+index index.php;
+location = /index.php {
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+    fastcgi_pass unix:/run/php/php-fpm.sock;
+}
+```
+
+Ensure .mjs files have a JavaScript MIME type and .wasm files use application/wasm. PHP-FPM can read `public/.user.ini`. For other setups configure memory_limit=512M, max_input_vars=3500, upload_max_filesize=500M, post_max_size=501M and display_errors=Off. Match proxy and hosting limits to the largest PDF you plan to upload. Keep request URLs for account and invitation links out of access logs. Configure trusted proxy handling on the web server, since rate limiting reads REMOTE_ADDR.
+
+For local testing only, from this folder, run the following and open http://127.0.0.1:8080/login.
+
+```sh
+php -d memory_limit=512M -d max_input_vars=3500 -d upload_max_filesize=500M -d post_max_size=501M -S 127.0.0.1:8080 -t public public/index.php
+```
+
+Check `https://yonkovator.com/pathkeeper/health` (or `/health` on a dedicated host) for JSON with status ok. Test login, create a campaign, finish a character, change a sheet field, reload and confirm it persisted. Check that another Player cannot open that character.
+
+- **Mail and cleanup**. Run `php bin/worker.php` once a minute with cron as the application account. Example cron entry follows. The worker takes a database lock, processes up to 25 messages, retries file cleanup and clears expired sessions. Review the Application Base URL before enabling delivery in Administration. Send a test only to an address you control.
+- **Rulebooks**. Upload a PDF as an Admin. Keep one Admin library tab open until preparation finishes. The browser uses local PDF.js and Tesseract.js assets to render pages, extract text and perform English OCR. Reopen the library to resume. The server retains private originals, page JPEGs, covers and the MySQL search index. Allow extra disk space for page images. The browser processes the PDF in memory. A 500 MB file may exceed the browser's available memory. Search indexes the first 16,000 characters of each page.
+
+```cron
+* * * * * /usr/bin/php /absolute/path/to/pathkeeper/bin/worker.php
+```
+
+## Optional migration from a legacy Python installation
+
+The DreamHost installation has already been migrated. For a separate legacy installation, use [MIGRATION.md](MIGRATION.md) after the trial succeeds. It covers backup, a dry run, import, verification and rollback. The PHP port uses its own encryption key and a separate database. Do not point the PHP app at the original database.
+
+## Maintenance
+
+Back up the database, `storage/` and `config.php` together. Keep backups encrypted and off the public web server. Test a restore on an isolated host. Update code without replacing these private files. The two PHP dependencies are locked in `composer.lock`. Their sources and licenses are in `vendor/`. Browser library versions are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Pause writes, browser indexing and cron before a complete backup. Run `php bin/backup.php /private/backups` with an existing private directory outside the app. The new directory contains database.sql, the key-bearing config.php and storage files. Keep it encrypted. A .partial file indicates an unfinished backup. Restore database.sql into an empty database with the MySQL client, restore storage and the matching config.php, then adjust the DSN. Login sessions and throttle records are omitted.
+
+For authorized local account recovery, run `php bin/recover.php reset-password EMAIL` or `php bin/recover.php reset-totp EMAIL`. Confirm the email at the prompt. Both revoke the account's sessions. Use the Admin reindex control to regenerate a rulebook cover and its reader pages.
