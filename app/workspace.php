@@ -134,6 +134,44 @@ function workspace__campaign_add_character($campaign_id, $request, $db = null) {
     return ui__redirect($ctx, ('/campaigns/' . fmt(attr($campaign, 'id'), null)), 'Character added to the campaign.');
 }
 
+function workspace__campaign_remove_character($campaign_id, $character_id, $request, $db = null) {
+    $ctx = security__context($request, $db);
+    security__read_form($ctx);
+    $campaign = security__get_campaign($ctx, $campaign_id, manage: true, lock: true);
+    $character = $db->get(model('Character'), $character_id, true);
+    if (!$character || $character->campaign_id !== $campaign_id || $character->is_npc) {
+        throw new HttpFailure(404, 'Character not found in this campaign.');
+    }
+
+    advancement__preserve_xp($character, $campaign->xp_speed);
+    $character->campaign_id = null;
+    if (isset($character->sheet_data['input'])) {
+        $character->sheet_data['input']['campaign_id'] = null;
+    }
+    $message = "Removed {$character->name} from the campaign.";
+    $ownerId = $character->owner_id;
+    if ($ownerId !== $campaign->owner_id) {
+        // Accepted invites follow the account even after an email change.
+        $email = $db->get(model('User'), $ownerId)->email;
+        $revoked = $db->run('UPDATE invitations SET revoked = 1
+            WHERE campaign_id = ? AND revoked = 0 AND
+            (accepted_by = ? OR (accepted_at IS NULL AND email = ?))',
+            [$campaign_id, $ownerId, $email])->rowCount();
+        if ($revoked) {
+            $message .= ' Invitations revoked.';
+            security__audit($db, $ctx->user, 'invitation.revoked', "Revoked $revoked invitation(s) for user $ownerId in campaign $campaign_id.");
+        }
+        $other = $db->run('SELECT id FROM characters WHERE campaign_id = ? AND owner_id = ?
+            AND is_npc = 0 AND id <> ? LIMIT 1 FOR UPDATE', [$campaign_id, $ownerId, $character_id])->fetchColumn();
+        if (!$other && $db->run('DELETE FROM memberships WHERE campaign_id = ? AND user_id = ?', [$campaign_id, $ownerId])->rowCount()) {
+            $message .= ' Player membership removed.';
+            security__audit($db, $ctx->user, 'member.removed', "Removed user $ownerId from campaign $campaign_id.");
+        }
+    }
+    security__audit($db, $ctx->user, 'campaign.character_removed', "Removed character $character_id from {$campaign->name}.");
+    return ui__redirect($ctx, "/campaigns/$campaign_id", $message);
+}
+
 function workspace__campaign_monster_entries($db, $campaign_id) {
     $copies = method($db, 'scalars', method(pk_select(model('CampaignMonster')), 'where', op('Eq', attr(model('CampaignMonster'), 'campaign_id'), $campaign_id)));
     $entries = (function() use (&$copies) { $_out = new Bag([], 'list'); foreach (seq($copies) as $copy) { $_out[] = new Bag([$copy, at(attr($copy, 'stat_block'), 'entry')], 'list'); } return $_out; })();

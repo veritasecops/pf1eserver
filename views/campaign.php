@@ -71,11 +71,11 @@ $blocks['content'] ??= function($c) use (&$blocks) {
         $old2 = $c; $items2 = seq(($c['characters'] ?? null));
         foreach (array_values($items2) as $i2 => [$c['character'], $c['owner_name']]) {
             $c["loop"] = (object)["index0"=>$i2,"index"=>$i2+1,"first"=>$i2===0,"last"=>$i2+1===count($items2)];
-            echo '<a class="list-row" href="/characters/';
+            echo '<div class="list-row"><a class="row grow" href="/characters/';
             echo escaped(viewAttr(($c['character'] ?? null), 'id'));
             echo '"><span class="avatar">';
             echo escaped(viewFilter('initials', viewAttr(($c['character'] ?? null), 'name')));
-            echo '</span><div><strong>';
+            echo '</span><div class="grow"><strong>';
             echo escaped(viewAttr(($c['character'] ?? null), 'name'));
             echo '</strong><span class="secondary-text">';
             echo escaped(((truth($_v = viewAttr(($c['character'] ?? null), 'class_name'))) ? $_v : 'Adventurer'));
@@ -86,6 +86,25 @@ $blocks['content'] ??= function($c) use (&$blocks) {
             echo '</span></div>';
             echo escaped($c['icon']('arrow'));
             echo '</a>';
+            if ($c['manage']) {
+                $id = $c['character']->id;
+                $name = escaped($c['character']->name);
+                $campaignId = $c['campaign']->id;
+                $ownerCharacter = $c['character']->owner_id === $c['campaign']->owner_id;
+                echo '<button class="button small danger" type="button" aria-haspopup="dialog" aria-controls="remove-'.$id.'" data-open-dialog="remove-'.$id.'" aria-label="Remove '.$name.' from campaign">Remove</button>';
+                echo '<dialog class="campaign-character-dialog card padded" id="remove-'.$id.'" aria-labelledby="remove-title-'.$id.'">
+                    <h2 id="remove-title-'.$id.'">Remove '.$name.' from the campaign?</h2>
+                    <p class="hint">The character stays in the owner’s account with all earned XP.</p>';
+                if (!$ownerCharacter) {
+                    echo '<p class="hint">This revokes '.escaped($c['owner_name']).'’s invitations to this campaign. If this is their last character here, it also removes their membership.</p>';
+                }
+                echo '<form method="post" class="form-actions" action="/campaigns/'.$campaignId.'/characters/'.$id.'/remove">';
+                echo escaped($c['csrf_input']($c['csrf']));
+                echo '<button class="button" form="cancel-remove-'.$id.'" autofocus>Cancel</button>
+                    <button class="button danger" type="submit">'.($ownerCharacter ? 'Remove character' : 'Remove and revoke').'</button>
+                    </form><form method="dialog" id="cancel-remove-'.$id.'"></form></dialog>';
+            }
+            echo '</div>';
         }
         $c = $old2;
     } else {
@@ -145,9 +164,10 @@ $blocks['content'] ??= function($c) use (&$blocks) {
             echo '</strong><span class="secondary-text">Expires ';
             echo escaped(viewFilter('date', viewAttr(($c['invitation'] ?? null), 'expires_at')));
             echo '</span></div><span class="badge ';
-            echo escaped((truth(viewAttr(($c['invitation'] ?? null), 'accepted_at')) ? 'green' : null));
+            $invite = $c['invitation'];
+            echo $invite->accepted_at && !$invite->revoked ? 'green' : '';
             echo '">';
-            echo escaped((truth(viewAttr(($c['invitation'] ?? null), 'accepted_at')) ? 'Accepted' : (truth(viewAttr(($c['invitation'] ?? null), 'revoked')) ? 'Revoked' : (truth((op('LtE', viewAttr(($c['invitation'] ?? null), 'expires_at'), ($c['now'] ?? null)))) ? 'Expired' : 'Pending'))));
+            echo $invite->revoked ? 'Revoked' : ($invite->accepted_at ? 'Accepted' : ($invite->expires_at <= $c['now'] ? 'Expired' : 'Pending'));
             echo '</span>';
             if (truth(((truth($_v = ((truth($_v = !truth(viewAttr(($c['invitation'] ?? null), 'revoked')))) ? !truth(viewAttr(($c['invitation'] ?? null), 'accepted_at')) : $_v))) ? (op('Gt', viewAttr(($c['invitation'] ?? null), 'expires_at'), ($c['now'] ?? null))) : $_v))) {
                 echo '<form method="post" action="/invitations/';

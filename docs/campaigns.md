@@ -12,6 +12,8 @@ The current foundation stores descriptive campaign records, memberships, invitat
 
 ## Members and characters
 
+As the campaign GM or an Admin, choose **Remove** beside a character and confirm **Remove and revoke**. The character keeps its sheet and XP. This revokes the player's accepted and pending invitations to this campaign. Removing their last character also ends their membership. Removing the campaign owner's character leaves ownership unchanged.
+
 Use personal invitations to add members. The campaign page shows joined accounts, and owners/Admins can remove them. Character lists respect the viewer's role: Players see their own assigned records; GMs see the campaign characters they may manage; Admins can manage all.
 
 Removing a member detaches their characters from that campaign. The owner can assign a character elsewhere, and an Admin can manage assignments globally.
