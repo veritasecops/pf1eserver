@@ -17,3 +17,16 @@ php bin/create-admin.php recovery@example.com 'Recovery Admin'
 ## Updates
 
 Keep config.php and storage intact when replacing application files. Run the deployment checks and review the release notes for schema changes. The installer is for empty databases.
+
+On DreamHost, sign in over SSH and run the following commands. Confirm the working tree is clean before pulling.
+
+```sh
+cd ~/yonkovator.com/pathkeeper
+git status -sb
+git pull
+php -d memory_limit=512M bin/check.php
+```
+
+The checkout tracks `origin/main` over HTTPS and accepts only fast-forward updates. If Git reports local changes or diverging history, inspect the differences before deploying. Preserve the `.git` file that points to the private Git directory outside the website. Git ignores `config.php`, `migration.php` and `storage/`. A pull updates code only. Apply any database migrations separately.
+
+Compare `git rev-parse HEAD` with the release commit. Verify [service health](https://yonkovator.com/pathkeeper/health) and open [Pathkeeper](https://yonkovator.com/pathkeeper).
