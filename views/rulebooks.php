@@ -4,7 +4,7 @@ $blocks['extra_head'] ??= function($c) use (&$blocks) {
 };
 $blocks['page_scripts'] ??= function($c) use (&$blocks) {
     if (truth(($c['can_upload'] ?? null))) {
-        echo '<script src="/static/rulebook-upload.js?v=progress" defer></script>';
+        echo '<script type="module" src="/static/rulebook-upload.js?v=task-cleanup"></script>';
     }
     echo '<script src="/static/rulebook-index-status.js?v=1" defer></script>';
 };

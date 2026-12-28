@@ -6,7 +6,7 @@ $blocks['extra_head'] ??= function($c) use (&$blocks) {
     echo '<link rel="stylesheet" href="/static/rulebooks.css?v=upload-progress">';
 };
 $blocks['page_scripts'] ??= function($c) use (&$blocks) {
-    echo '<script src="/static/rulebook-upload.js?v=progress" defer></script>';
+    echo '<script type="module" src="/static/rulebook-upload.js?v=task-cleanup"></script>';
 };
 $blocks['content'] ??= function($c) use (&$blocks) {
     echo '

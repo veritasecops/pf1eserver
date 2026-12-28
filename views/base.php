@@ -13,7 +13,7 @@ echo '<link rel="stylesheet" href="/static/medieval.css?v=campaign-card-banners"
 if (truth(($c['user'] ?? null))) {
     echo '<link rel="stylesheet" href="/static/aon-sources.css?v=1"><script src="/static/aon-sources.js?v=2" defer></script><link rel="stylesheet" href="/static/character-dice.css?v=floating-sheet-tools"><script src="/static/dice-tray.js?v=tray-rebounds" defer></script><script src="/static/character-dice.js?v=20261105-global" defer></script>';
 }
-if (($c['user']->role??'')==='admin' && str_starts_with($c['path'],'/rulebooks')) echo '<script type="module" src="/static/books/prepare.js"></script>';
+if (($c['user']->role??'')==='admin' && str_starts_with($c['path'],'/rulebooks')) echo '<script type="module" src="/static/books/prepare.js?v=task-cleanup"></script>';
 echo '</head><body>
 ';
 if (truth(($c['user'] ?? null))) {

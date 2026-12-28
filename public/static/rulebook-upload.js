@@ -1,3 +1,5 @@
+import {withBook} from './books/pdf-loader.js';
+
 for (const form of document.querySelectorAll('[data-rulebook-upload]')) {
   const input = form.elements.namedItem('pdf');
   const zone = form.querySelector('[data-rulebook-drop]');
@@ -78,11 +80,12 @@ for (const form of document.querySelectorAll('[data-rulebook-upload]')) {
     stop.hidden = !uploading;
   }
 
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
     if (active) return;
     const data = new FormData(form);
-    const size = input.files[0].size;
+    const file = input.files[0];
+    const size = file.size;
     const unit = size >= 1048576 ? 1048576 : 1024;
     const units = unit === 1048576 ? 'MB' : 'KB';
     const xhr = new XMLHttpRequest();
@@ -92,7 +95,7 @@ for (const form of document.querySelectorAll('[data-rulebook-upload]')) {
     active = xhr;
     busy(true);
     panel.hidden = false;
-    let lastChange = Date.now();
+    let lastChange;
     let lastBytes = 0;
     let sent = false;
 
@@ -102,8 +105,21 @@ for (const form of document.querySelectorAll('[data-rulebook-upload]')) {
       amount.textContent = (size * fraction / unit).toFixed(1) + ' of ' + (size / unit).toFixed(1) + ' ' + units;
     }
     draw(0);
-    report('Uploading PDF…');
+    report('Checking PDF…');
+    stop.hidden = true;
     panel.scrollIntoView({block: 'nearest'});
+    try {
+      await withBook(await file.arrayBuffer(), book => book.getPage(1));
+    } catch (error) {
+      active = null;
+      busy(false);
+      report(error.name === 'PasswordException' ? 'Choose a PDF without password protection.'
+        : 'Could not open the PDF. Check the file and try again.', true);
+      return;
+    }
+    stop.hidden = false;
+    report('Uploading PDF…');
+    lastChange = Date.now();
     xhr.upload.onprogress = event => {
       if (event.loaded <= lastBytes) return;
       lastBytes = event.loaded;

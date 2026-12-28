@@ -1,34 +1,7 @@
+import {withBook} from "./pdf-loader.js";
 const root = new URL('./', import.meta.url).href;
 const tasksUrl = document.documentElement.dataset.basePath + '/api/book-tasks';
-let engine, ocr;
-async function pdfEngine() {
-  if (!engine) {
-    engine = await import(root + 'pdf.min.mjs');
-    engine.GlobalWorkerOptions.workerSrc = root + 'pdf.worker.min.mjs';
-  }
-  return engine;
-}
-async function openBook(data) {
-  const pdf = await pdfEngine();
-  return pdf.getDocument({data, cMapUrl:root+'cmaps/', cMapPacked:true,
-    standardFontDataUrl:root+'standard_fonts/', wasmUrl:root+'wasm/', iccUrl:root+'iccs/',
-    isEvalSupported:false, enableXfa:false}).promise;
-}
-for (const form of document.querySelectorAll('[data-rulebook-upload]')) {
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const status = form.querySelector('[data-rulebook-file-status]');
-    status.textContent = 'Checking PDF…';
-    try {
-      const file = form.elements.pdf.files[0];
-      const book = await openBook(await file.arrayBuffer());
-      if (!book.numPages) throw Error();
-      await book.getPage(1);
-      await book.destroy();
-      if (form.elements.pdf.files[0] === file) HTMLFormElement.prototype.submit.call(form);
-    } catch { status.textContent = 'Choose a readable PDF without password protection.'; }
-  });
-}
+let ocr;
 async function recognize(canvas) {
   if (!ocr) {
     await new Promise((resolve,reject) => {
@@ -51,10 +24,8 @@ async function prepare(job, csrf, status) {
   };
   const response = await fetch(url);
   if (!response.ok || response.redirected) throw Error('Sign in again to resume.');
-  let pdf;
-  try { pdf = await openBook(await response.arrayBuffer()); }
-  catch { await send({failed:1}); throw Error('Cannot read this PDF. Check the file before reindexing.'); }
-  try {
+  const data = await response.arrayBuffer();
+  await withBook(data, async pdf => {
     for (let page=Number(job.completed_pages)+1;page<=pdf.numPages;page++) {
       status.textContent = 'Preparing page '+page+' of '+pdf.numPages+'. Keep this tab open.';
       const sheet = await pdf.getPage(page);
@@ -76,7 +47,13 @@ async function prepare(job, csrf, status) {
       await send({page,total:pdf.numPages,image,text:text.slice(0,16000),method});
       sheet.cleanup();
     }
-  } finally { await pdf.destroy(); }
+  }).catch(async error => {
+    if (['InvalidPDFException','PasswordException'].includes(error.name)) {
+      await send({failed:1});
+      throw Error('Cannot read this PDF. Check the file before reindexing.');
+    }
+    throw error;
+  });
 }
 async function processQueue() {
   const response = await fetch(tasksUrl);
