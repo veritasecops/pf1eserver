@@ -1,10 +1,10 @@
 <?php
 $blocks['extra_head'] ??= function($c) use (&$blocks) {
-    echo '<link rel="stylesheet" href="/static/rulebooks.css?v=index-progress">';
+    echo '<link rel="stylesheet" href="/static/rulebooks.css?v=upload-progress">';
 };
 $blocks['page_scripts'] ??= function($c) use (&$blocks) {
     if (truth(($c['can_upload'] ?? null))) {
-        echo '<script src="/static/rulebook-upload.js?v=500mb" defer></script>';
+        echo '<script src="/static/rulebook-upload.js?v=progress" defer></script>';
     }
     echo '<script src="/static/rulebook-index-status.js?v=1" defer></script>';
 };

@@ -38,8 +38,15 @@ echo '
     <span class="secondary-text" id="rulebook-file-hint">Up to 500 MB. The front cover becomes the thumbnail.</span>
     <span id="rulebook-file-status" data-rulebook-file-status aria-live="polite"></span>
   </label>
+  <div class="pdf-transfer" data-transfer hidden>
+    <div class="row"><strong class="grow" data-amount></strong><strong data-percent></strong></div>
+    <progress aria-label="PDF upload" max="100" value="0"></progress>
+    <div role="status" data-transfer-status></div>
+  </div>
+
   <div class="row">
     <button class="button primary" type="submit">Upload PDF</button>
+    <button class="button danger" type="button" data-stop-upload hidden>Cancel upload</button>
     ';
 if (truth(($c['modal'] ?? null))) {
     echo '<button class="button" type="button" data-rulebook-cancel>Cancel</button>';

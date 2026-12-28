@@ -80,3 +80,23 @@
 .rulebook-index-status { margin: 0; font-size: .75rem; line-height: 1.25; text-align: center; }
 
 .rulebook-grid > li { display: flex; flex-direction: column; gap: 8px; }
+
+.pdf-transfer {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--white);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-caption);
+}
+.pdf-transfer progress {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin: 6px 0;
+  accent-color: #386542;
+}
+.pdf-transfer[data-warning] { border-color: #b86527; background: #fff2dd; color: #783523; }
+.pdf-transfer[data-warning] progress { accent-color: #b86527; }
+[data-rulebook-upload] [hidden] { display: none; }
+[data-rulebook-file-status] { overflow-wrap: anywhere; }

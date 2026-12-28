@@ -11,6 +11,7 @@ for (const form of document.querySelectorAll('[data-rulebook-upload]')) {
   }
 
   function showFile(files, dropped = false) {
+    panel.hidden = true;
     let message = '';
     if (files.length !== 1 || !/\.pdf$/i.test(files[0].name)) {
       message = 'Choose one PDF file.';
@@ -46,7 +47,108 @@ for (const form of document.querySelectorAll('[data-rulebook-upload]')) {
     zone.classList.remove('is-dragging');
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
+    if (active) return;
     showFile(event.dataTransfer.files, true);
   });
-  form.querySelector('[data-rulebook-cancel]')?.addEventListener('click', () => dialog.close());
+  const panel = form.querySelector('[data-transfer]');
+  const bar = panel.querySelector('progress');
+  const amount = panel.querySelector('[data-amount]');
+  const percent = panel.querySelector('[data-percent]');
+  const message = panel.querySelector('[data-transfer-status]');
+  const submit = form.querySelector('[type=submit]');
+  const cancel = form.querySelector('[data-rulebook-cancel]');
+  const stop = form.querySelector('[data-stop-upload]');
+  let active = null;
+
+  cancel?.addEventListener('click', () => dialog.close());
+  dialog?.addEventListener('cancel', event => {
+    if (active) event.preventDefault();
+  });
+  stop.addEventListener('click', () => active?.abort());
+
+  function report(text, warning = false) {
+    panel.toggleAttribute('data-warning', warning);
+    message.textContent = text;
+  }
+
+  function busy(uploading) {
+    for (const field of form.querySelectorAll('input, select')) field.disabled = uploading;
+    submit.disabled = submit.hidden = uploading;
+    if (cancel) cancel.hidden = uploading;
+    stop.hidden = !uploading;
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (active) return;
+    const data = new FormData(form);
+    const size = input.files[0].size;
+    const unit = size >= 1048576 ? 1048576 : 1024;
+    const units = unit === 1048576 ? 'MB' : 'KB';
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', form.action);
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.responseType = 'json';
+    active = xhr;
+    busy(true);
+    panel.hidden = false;
+    let lastChange = Date.now();
+    let lastBytes = 0;
+    let sent = false;
+
+    function draw(fraction) {
+      bar.value = fraction * 100;
+      percent.textContent = Math.floor(bar.value) + '%';
+      amount.textContent = (size * fraction / unit).toFixed(1) + ' of ' + (size / unit).toFixed(1) + ' ' + units;
+    }
+    draw(0);
+    report('Uploading PDF…');
+    panel.scrollIntoView({block: 'nearest'});
+    xhr.upload.onprogress = event => {
+      if (event.loaded <= lastBytes) return;
+      lastBytes = event.loaded;
+      lastChange = Date.now();
+      // Multipart bytes include the form fields. Scale the fraction to the PDF size.
+      if (event.lengthComputable) draw(event.loaded / event.total);
+      report('Uploading PDF…');
+    };
+    xhr.upload.onload = () => {
+      sent = true;
+      lastChange = Date.now();
+      draw(1);
+      stop.textContent = 'Stop waiting';
+      report('PDF sent. Waiting for the server to confirm it was saved…');
+    };
+    const timer = setInterval(() => {
+      const seconds = Math.floor((Date.now() - lastChange) / 1000);
+      if (seconds < 15) return;
+      report(sent
+        ? 'Waiting for server confirmation for ' + seconds + ' seconds. Check the library before retrying.'
+        : 'No upload progress for ' + seconds + ' seconds. The transfer may have stalled.', true);
+    }, 1000);
+
+    function failed(reason) {
+      clearInterval(timer);
+      active = null;
+      busy(false);
+      stop.textContent = 'Cancel upload';
+      report(reason, true);
+    }
+    xhr.onabort = () => failed(sent
+      ? 'Stopped waiting. The PDF may still be saved. Check the library before retrying.'
+      : 'Upload canceled. You can retry with the selected PDF.');
+    xhr.onerror = () => failed('Connection lost. Check the library before retrying.');
+    xhr.onload = () => {
+      clearInterval(timer);
+      if (xhr.status === 200 && xhr.response?.location) {
+        report('PDF saved. Opening rulebooks…');
+        location.assign(xhr.response.location);
+        return;
+      }
+      if (xhr.status === 413) return failed('The server rejected the upload size. Check the file size and server limits.');
+      if (xhr.status === 200 || xhr.status === 401) return failed('Upload unconfirmed. Check your sign-in and library before retrying.');
+      failed(xhr.response?.detail || 'Upload failed (HTTP ' + xhr.status + '). Check the library before retrying.');
+    };
+    xhr.send(data);
+  });
 }

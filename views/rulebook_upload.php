@@ -3,10 +3,10 @@ $macros = viewFile('rulebook_fields.html', $c, [], true);
 $c['category_choice'] = $macros['category_choice'];
 $c['role_choices'] = $macros['role_choices'];
 $blocks['extra_head'] ??= function($c) use (&$blocks) {
-    echo '<link rel="stylesheet" href="/static/rulebooks.css?v=delete">';
+    echo '<link rel="stylesheet" href="/static/rulebooks.css?v=upload-progress">';
 };
 $blocks['page_scripts'] ??= function($c) use (&$blocks) {
-    echo '<script src="/static/rulebook-upload.js?v=500mb" defer></script>';
+    echo '<script src="/static/rulebook-upload.js?v=progress" defer></script>';
 };
 $blocks['content'] ??= function($c) use (&$blocks) {
     echo '

@@ -109,6 +109,9 @@ function handleRequest($req){
     catch(HttpFailure $e){
         $path=$req->url->path;$ctx=$req->state->context??null;
         if($ctx)$ctx->db->rollback();
+        if($path==='/rulebooks/upload' && $req->headers['accept']==='application/json'){
+            return pk_JSONResponse(['detail'=>$e->detail],$e->status_code);
+        }
         if(!$ctx||str_starts_with($path,'/api/')||str_ends_with($path,'/weapons'))return pk_JSONResponse(['detail'=>$e->detail],$e->status_code);
         return pk_templates_TemplateResponse($req,'error.html',new Bag(['user'=>null,'csrf'=>'','flash'=>null,'limited'=>false,'path'=>$path,'title'=>'Request could not be completed','status'=>$e->status_code,'detail'=>$e->detail]),$e->status_code);
     }

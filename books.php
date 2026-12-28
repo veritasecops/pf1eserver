@@ -45,8 +45,13 @@ function rulebooks__upload_book($request,$db){
         $db->add(recordOf('Rulebook',id:$id,title:$title,category:$category,access_mask:$mask));
         rulebook_indexer__enqueue($db,$id);
         security__audit($db,$user,'rulebook.uploaded',"Uploaded rulebook $id.");
-        return ui__redirect($ctx,$form['return_to']==='library'?'/rulebooks':'/rulebooks/upload','Rulebook uploaded. Leave the library open while pages are prepared.');
+        $destination=$form['return_to']==='library'?'/rulebooks':'/rulebooks/upload';
+        $redirect=ui__redirect($ctx,$destination,'Rulebook uploaded. Leave the library open while pages are prepared.');
     }catch(Throwable $e){removeBookFiles($id);throw $e;}
+    if ($request->headers['accept']==='application/json') {
+        return pk_JSONResponse(['location'=>$destination]);
+    }
+    return $redirect;
 }
 function bookTasks($request,$id=null){
     $db=new Database;$ctx=security__context($request,$db);security__administrator($ctx);
