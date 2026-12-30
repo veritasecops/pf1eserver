@@ -6,14 +6,15 @@
   const results = dialog.querySelector('[data-class-ability-results]');
   const status = dialog.querySelector('[data-class-ability-status]');
   const error = dialog.querySelector('[data-class-ability-error]');
-  const sheetError = document.getElementById('class-ability-error');
+  const launchers = [...sheet.querySelectorAll('[data-add-class-ability]')];
+  const groups = new Set(launchers.map(button => button.dataset.addClassAbility));
   const more = dialog.querySelector('[data-class-ability-more]');
-  let catalog, busy = false, limit = 50;
+  let request = 0, catalog, busy = false, limit = 50;
 
-  async function update(id, remove) {
+  async function update(id, remove, target = error) {
     if (busy) return;
     busy = true;
-    error.hidden = sheetError.hidden = true;
+    target.hidden = true;
     render();
     try {
       await window.PathkeeperSheet.flush();
@@ -30,7 +31,6 @@
       window.history.replaceState(null, '', result.location);
       window.location.reload();
     } catch (failure) {
-      const target = remove ? sheetError : error;
       target.textContent = failure.message;
       target.hidden = false;
     } finally { busy = false; render(); }
@@ -60,7 +60,10 @@
     more.hidden = matches.length <= limit;
   }
 
-  document.getElementById('add-class-ability').addEventListener('click', async () => {
+  for (const launcher of launchers) launcher.addEventListener('click', async () => {
+    const current = ++request;
+    const group = launcher.dataset.addClassAbility;
+    dialog.querySelector('#class-ability-picker-title').textContent = launcher.textContent;
     catalog = null; search.value = ''; limit = 50; error.hidden = true;
     dialog.showModal(); search.focus(); render();
     try {
@@ -68,15 +71,23 @@
       const response = await fetch(dialog.dataset.endpoint, {headers: {Accept: 'application/json'}});
       if (response.redirected) throw new Error('Sign in again to load class abilities.');
       const data = await response.json();
+      if (current !== request) return;
       if (!response.ok) throw new Error(data.detail || 'Unable to load class abilities.');
-      catalog = data; render();
-    } catch (failure) { status.textContent = ''; error.textContent = failure.message; error.hidden = false; }
+      catalog = {options: data.options.filter(item =>
+        group === 'class' ? !groups.has(item.class_id) : item.class_id === group
+      )};
+      render();
+    } catch (failure) {
+      if (current !== request) return;
+      status.textContent = ''; error.textContent = failure.message; error.hidden = false;
+    }
   });
   for (const button of sheet.querySelectorAll('[data-remove-class-ability]')) {
     button.addEventListener('click', async () => {
       if (busy || !window.confirm(button.getAttribute('aria-label') + '?')) return;
       button.disabled = true;
-      try { await update(button.dataset.removeClassAbility, true); }
+      try { await update(button.dataset.removeClassAbility, true,
+        button.closest('.ds-ability-block').querySelector('[data-ability-update-error]')); }
       finally { button.disabled = false; }
     });
   }

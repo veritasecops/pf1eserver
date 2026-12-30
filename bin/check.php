@@ -42,11 +42,28 @@ $form = new Form;
 foreach ($context['sheet_fields'] as $key) $form->push($key, $key === 'psi_kineticist_count' ? '2' : ($context['deluxe'][$key] ?? ''));
 [$parsed,$errors] = deluxe_sheet__parse_sheet($form, catalog:$catalog, character:$hero);
 check(!count($errors) && $parsed['psi_kineticist_count'] === '2', 'Sheet accepts burn');
-$hero->play_data = pk_json_loads('{"class_levels":[["fighter",1],["psychic",2],["kineticist",6]],"psi_kineticist_count":"2"}');
+$hero->play_data = pk_json_loads('{"class_levels":[["fighter",2],["psychic",1],["kineticist",6]],"psi_kineticist_count":"2"}');
 $hero->level = 9;
 $fields = deluxe_sheet__fields_for($catalog,$hero);
 check(isset($fields['psi_kineticist_count'],$fields['psi_psychic_count']) && !isset($fields['psi_medium_count']), 'Multiclass psionics');
 check(deluxe_sheet__sheet_values($hero,$owner)['psi_kineticist_count'] === '2', 'Saved burn survives reload');
+$mixed = deluxe_sheet__view_context($hero,$owner);
+$mixed['deluxe']['feature.40'] = 'Infusion: Example';
+$blocks = feature_links__sheet_ability_blocks($mixed['deluxe'],$hero,$catalog);
+$groups = psionics__ability_groups($blocks,$mixed['psionic_classes']);
+check(count($groups['class']) && count($groups['psychic']) && count($groups['kineticist']), 'Separate multiclass ability tables');
+check(array_sum(array_map('count',$groups)) === count($blocks['class']), 'Every ability appears once');
+foreach ($groups as $group => $rows) {
+    foreach ($rows as [$name]) {
+        check($blocks['catalog_entries'][$name]['class_id'] === ($group === 'class' ? 'fighter' : $group), 'Ability matches its source class');
+    }
+}
+ob_start();
+viewFile('sheet_abilities.html', ['ability_blocks'=>$blocks, 'ability_group'=>'kineticist', 'ability_groups'=>$groups,
+    'sheet_label'=>'deluxe_sheet__sheet_label', 'source_note'=>fn()=>'']);
+$abilityHtml = ob_get_clean();
+check(substr_count($abilityHtml,'data-class-ability-input="40"') === 1 && str_contains($abilityHtml,'>Example</textarea>'), 'Moved infusion retains its editable choice');
+check(str_contains($abilityHtml,'data-remove-class-ability="kineticist:burn"') && str_contains($abilityHtml,'data-add-class-ability="kineticist"'), 'Kineticist ability controls');
 check(!psionics__fields(['fighter'=>1,'psychic'=>0]), 'No psionics without an eligible level');
 foreach (['medium','psychic','mesmerist','occultist','spiritualist','kineticist'] as $id) {
     check(isset(psionics__fields([$id=>1])['psi_'.$id.'_count']), "Psionics for $id");

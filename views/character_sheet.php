@@ -802,114 +802,12 @@ echo '
 </section>
 <section class="ds-page" id="abilities-skills" aria-labelledby="skills-title">
 <h2 id="skills-title" class="ds-bar">Feats, Class, And Racial Abilities</h2>
-<div class="ds-ability-blocks">
-  <section class="ds-ability-block" aria-labelledby="class-abilities-title">
-    ';
-$c['editors'] = method(($c['ability_blocks'] ?? null), 'get', 'editable', new Bag([]));
+';
+$c['ability_groups'] = psionics__ability_groups($c['ability_blocks'], $c['psionic_classes']);
+$showClass = $c['ability_groups']['class'] || !truth($c['psionic_classes']) || count($c['class_rows']) > count($c['psionic_classes']);
+echo $showClass ? '<div class="ds-ability-blocks">' : '<div>';
+if ($showClass) viewFile('sheet_abilities.html', ['ability_group'=>'class'] + $c);
 echo '
-    ';
-$c['catalog_entries'] = method(($c['ability_blocks'] ?? null), 'get', 'catalog_entries', new Bag([]));
-echo '
-    ';
-$c['has_choices'] = viewFilter('list', viewFilter('selectattr', viewAttr(($c['ability_blocks'] ?? null), 'class'), '0', 'in', ($c['editors'] ?? null)));
-echo '
-    <div class="ds-class-ability-heading">
-      <h3 id="class-abilities-title" tabindex="-1">Class Abilities</h3>
-      ';
-if (truth((op('In', 'catalog_entries', ($c['ability_blocks'] ?? null))))) {
-    echo '<button class="button small" type="button" id="add-class-ability" aria-haspopup="dialog" aria-controls="sheet-class-ability-picker">Add Class Ability</button>';
-}
-echo '
-    </div>
-    ';
-if (truth((op('In', 'catalog_entries', ($c['ability_blocks'] ?? null))))) {
-    echo '<p id="class-ability-error" class="error" role="alert" hidden></p>';
-}
-echo '
-    ';
-if (truth(viewAttr(($c['ability_blocks'] ?? null), 'class'))) {
-    echo '
-    <div class="ds-table-scroll" tabindex="0" role="region" aria-labelledby="class-abilities-title">
-      <table class="ds-table ds-ability-table ds-class-abilities" aria-labelledby="class-abilities-title">
-        <thead>
-          <tr><th scope="col">Ability</th>';
-    if (truth(($c['has_choices'] ?? null))) {
-        echo '<th scope="col">Choice</th>';
-    }
-    if (truth(($c['catalog_entries'] ?? null))) {
-        echo '<th scope="col" class="ds-ability-actions">Actions</th>';
-    }
-    echo '</tr>
-        </thead>
-        <tbody>
-          ';
-    $old1 = $c; $items1 = seq(viewAttr(($c['ability_blocks'] ?? null), 'class'));
-    foreach (array_values($items1) as $i1 => [$c['name'], $c['url']]) {
-        $c["loop"] = (object)["index0"=>$i1,"index"=>$i1+1,"first"=>$i1===0,"last"=>$i1+1===count($items1)];
-        echo '
-          ';
-        $c['editor'] = method(($c['editors'] ?? null), 'get', ($c['name'] ?? null));
-        echo '
-          ';
-        $c['label'] = $c['sheet_label']((truth(($c['editor'] ?? null)) ? viewAttr(($c['editor'] ?? null), 'label') : ($c['name'] ?? null)));
-        echo '
-          <tr>
-            <th scope="row">';
-        if (truth(($c['url'] ?? null))) {
-            echo '<a class="ds-feature-link" href="';
-            echo escaped(($c['url'] ?? null));
-            echo '" target="_blank" rel="noopener noreferrer">';
-            echo escaped(($c['label'] ?? null));
-            echo '</a>';
-            echo escaped($c['source_note'](($c['url'] ?? null)));
-        } else {
-            echo escaped(($c['label'] ?? null));
-        }
-        echo '</th>
-            ';
-        if (truth(($c['has_choices'] ?? null))) {
-            echo '<td>';
-            if (truth(($c['editor'] ?? null))) {
-                echo '<textarea rows="2" maxlength="150" aria-label="';
-                echo escaped(($c['label'] ?? null));
-                echo ' Choice" data-class-ability-input="';
-                echo escaped(viewAttr(($c['editor'] ?? null), 'row'));
-                echo '" data-ability-label="';
-                echo escaped(viewAttr(($c['editor'] ?? null), 'label'));
-                echo '">';
-                echo escaped(viewAttr(($c['editor'] ?? null), 'choice'));
-                echo '</textarea>';
-            }
-            echo '</td>';
-        }
-        echo '
-            ';
-        if (truth(($c['catalog_entries'] ?? null))) {
-            echo '<td class="ds-ability-actions">';
-            if (truth((op('In', ($c['name'] ?? null), ($c['catalog_entries'] ?? null))))) {
-                echo '<button class="button small" type="button" data-remove-class-ability="';
-                echo escaped(viewAttr(viewAttr(($c['catalog_entries'] ?? null), ($c['name'] ?? null)), 'id'));
-                echo '" aria-label="Remove ';
-                echo escaped(($c['label'] ?? null));
-                echo '">Remove</button>';
-            }
-            echo '</td>';
-        }
-        echo '
-          </tr>
-          ';
-    }
-    $c = $old1;
-    echo '
-        </tbody>
-      </table>
-    </div>
-    ';
-} else {
-    echo '<p class="ds-record-note">No class abilities recorded.</p>';
-}
-echo '
-  </section>
   <section class="ds-ability-block" aria-labelledby="racial-abilities-title">
     <h3 id="racial-abilities-title" tabindex="-1">Racial Abilities</h3>
     ';

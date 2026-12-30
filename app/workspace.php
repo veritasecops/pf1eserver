@@ -812,7 +812,8 @@ function workspace__character_class_ability_update($character_id, $request, $db 
     $action = (truth($removing) ? 'removed' : 'added');
     security__audit($db, attr($ctx, 'user'), op('Add', 'character.class_ability_', $action), (fmt(method($action, 'capitalize'), null) . ' ' . fmt(at($item, 'name'), null) . ' for ' . fmt(attr($character, 'name'), null) . '.'));
     pk_commit($db);
-    return pk_JSONResponse(mapping([['location', ('/characters/' . fmt(attr($character, 'id'), null) . '#abilities-skills')]]), ...['status_code' => (truth($removing) ? 200 : 201)]);
+    $anchor = isset(dataset('psionics')[$item['class_id']]) ? '#psionics' : '#abilities-skills';
+    return pk_JSONResponse(mapping([['location', ('/characters/' . fmt(attr($character, 'id'), null) . $anchor)]]), ...['status_code' => (truth($removing) ? 200 : 201)]);
 }
 
 function workspace__character_feature_options($character_id, $request, $db = null) {

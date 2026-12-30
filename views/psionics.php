@@ -30,5 +30,6 @@
       <?php foreach ($profile['fields'] as $key) echo $c['control']($prefix.$key, rows: 2); ?>
       <?= $c['control']($prefix.'notes', rows: 2) ?>
     </div>
+    <?php viewFile('sheet_abilities.html', ['ability_group'=>$id] + $c); ?>
   <?php endforeach ?>
 </section>

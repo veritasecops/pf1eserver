@@ -34,3 +34,14 @@ function psionics__fields($levels) {
     }
     return $fields;
 }
+
+// Split only the displayed rows. Editing, ownership and feat exclusion use the full list.
+function psionics__ability_groups($blocks, $classes) {
+    $groups = ['class' => []];
+    foreach ($classes as $id) $groups[$id] = [];
+    foreach ($blocks['class'] ?? [] as $row) {
+        $source = $blocks['catalog_entries'][$row[0]]['class_id'] ?? null;
+        $groups[isset($groups[$source]) ? $source : 'class'][] = $row;
+    }
+    return $groups;
+}
