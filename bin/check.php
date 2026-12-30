@@ -28,6 +28,29 @@ $input=character_rules__defaults(1);
 method($input,'update',pk_json_loads('{"name":"Seren Ashfall","class_id":"fighter","skills":{"climb":1,"perception":1,"ride":1},"feats":[{"name":"Improved Initiative"},{"name":"Toughness"}],"bonus_feat":{"name":"Combat Reflexes"},"equipment":{"longsword":1,"leather":1,"heavy-shield":1,"backpack":1,"outfit":1},"weapon":"longsword","armor":"leather","shield":"heavy-shield"}'));
 $stats=character_rules__calculate(character_rules__clean($input,1,$catalog),new Bag,$catalog);
 check(!count($stats['errors'])&&$stats['hp']===14&&$stats['ac']===14,'Fighter creation and equipment');
+$psiInput = character_rules__defaults(1);
+$psiInput['class_id'] = 'kineticist';
+$psiInput['psionics'] = new Bag(['kineticist_element'=>' Fire ', 'psychic_discipline'=>'Dream']);
+$psiInput = character_rules__clean($psiInput, 1, $catalog);
+check(count($psiInput['psionics']) === 4 && !isset($psiInput['psionics']['psychic_discipline']), 'Wizard filters psionics by class');
+$hero = recordOf('Character', id:15, name:'Borkarr', class_name:'Kineticist', level:1, ancestry:'Human', notes:'', is_npc:false,
+    sheet_data:new Bag(['input'=>$psiInput, 'catalog'=>$catalog, 'computed'=>character_rules__calculate($psiInput,new Bag,$catalog)]), play_data:new Bag);
+$owner = recordOf('User', id:1, name:'Player');
+$context = deluxe_sheet__view_context($hero,$owner);
+check($context['deluxe']['psi_kineticist_element'] === 'Fire', 'Wizard choices reach the character sheet');
+$form = new Form;
+foreach ($context['sheet_fields'] as $key) $form->push($key, $key === 'psi_kineticist_count' ? '2' : ($context['deluxe'][$key] ?? ''));
+[$parsed,$errors] = deluxe_sheet__parse_sheet($form, catalog:$catalog, character:$hero);
+check(!count($errors) && $parsed['psi_kineticist_count'] === '2', 'Sheet accepts burn');
+$hero->play_data = pk_json_loads('{"class_levels":[["fighter",1],["psychic",2],["kineticist",6]],"psi_kineticist_count":"2"}');
+$hero->level = 9;
+$fields = deluxe_sheet__fields_for($catalog,$hero);
+check(isset($fields['psi_kineticist_count'],$fields['psi_psychic_count']) && !isset($fields['psi_medium_count']), 'Multiclass psionics');
+check(deluxe_sheet__sheet_values($hero,$owner)['psi_kineticist_count'] === '2', 'Saved burn survives reload');
+check(!psionics__fields(['fighter'=>1,'psychic'=>0]), 'No psionics without an eligible level');
+foreach (['medium','psychic','mesmerist','occultist','spiritualist','kineticist'] as $id) {
+    check(isset(psionics__fields([$id=>1])['psi_'.$id.'_count']), "Psionics for $id");
+}
 check((string)rulebook_search__excerpt('<b>magic</b>',pk_list(['magic']))==='&lt;b&gt;<mark>magic</mark>&lt;/b&gt;','Escaped rulebook search');
 check(count(npc_codex__entries())>=388,'NPC catalog');
 check(is_file($root.'/schema.sql')&&is_file($root.'/public/static/books/eng.traineddata.gz'),'Deployment files');

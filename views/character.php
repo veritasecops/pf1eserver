@@ -97,7 +97,9 @@ $blocks['content'] ??= function($c) use (&$blocks) {
       <a href="#armor-and-protection">Armor and Protection</a>
       <a href="#abilities-skills">Feats, Class, and Racial Abilities</a>
       <a href="#skills">Skills</a>
-      <a href="#spells">Spells and Special Abilities</a>
+      ';
+    if (truth($c['psionic_classes'] ?? null)) echo '<a href="#psionics">Psionics</a>';
+    echo '<a href="#spells">Spells and Special Abilities</a>
       <a href="#gear">Gear</a>
       <a href="#notes">Notes</a>
     </nav>
@@ -184,6 +186,6 @@ $blocks['content'] ??= function($c) use (&$blocks) {
 ';
 };
 $blocks['page_scripts'] ??= function($c) use (&$blocks) {
-    echo '<script src="/static/equipment-disposal.js?v=title-case-labels" defer></script><script src="/static/equipment-state.js?v=20261104-effects-1" defer></script><script src="/static/sheet-formulas.js?v=20261104-1" defer></script><script src="/static/character-portrait.js?v=20261104-header-pencil-1" defer></script><script src="/static/weapon-picker.js?v=title-case-labels" defer></script><script src="/static/deluxe-sheet.js?v=print-1" defer></script><script src="/static/character-spells.js?v=multiclass" defer></script><script src="/static/class-abilities.js?v=catalog-class-abilities" defer></script><script src="/static/character-features.js?v=catalog-class-abilities" defer></script><script src="/static/character-actions.js?v=20261104-treasure-1" defer></script><script src="/static/character-treasure.js?v=title-case-labels" defer></script><script src="/static/character-backpack.js?v=title-case-labels" defer></script><script src="/static/character-weapons.js?v=backpack-purchases" defer></script>';
+    echo '<script src="/static/equipment-disposal.js?v=title-case-labels" defer></script><script src="/static/equipment-state.js?v=20261104-effects-1" defer></script><script src="/static/sheet-formulas.js?v=20261104-1" defer></script><script src="/static/character-portrait.js?v=20261104-header-pencil-1" defer></script><script src="/static/weapon-picker.js?v=title-case-labels" defer></script><script src="/static/deluxe-sheet.js?v=psionics-1" defer></script><script src="/static/character-spells.js?v=multiclass" defer></script><script src="/static/class-abilities.js?v=catalog-class-abilities" defer></script><script src="/static/character-features.js?v=catalog-class-abilities" defer></script><script src="/static/character-actions.js?v=20261104-treasure-1" defer></script><script src="/static/character-treasure.js?v=title-case-labels" defer></script><script src="/static/character-backpack.js?v=title-case-labels" defer></script><script src="/static/character-weapons.js?v=backpack-purchases" defer></script>';
 };
 viewFile('base.html', $c, $blocks);

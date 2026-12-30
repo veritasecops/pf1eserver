@@ -77,6 +77,6 @@ $blocks['content'] ??= function($c) use (&$blocks) {
 ';
 };
 $blocks['page_scripts'] ??= function($c) use (&$blocks) {
-    echo '<script src="/static/character-portrait.js?v=20261104-header-pencil-1" defer></script><script src="/static/searchable-select.js?v=20261105-feat-index" defer></script><script src="/static/weapon-picker.js?v=aon-weapon-details" defer></script><script src="/static/character-wizard.js?v=favored-classes" defer></script>';
+    echo '<script src="/static/character-portrait.js?v=20261104-header-pencil-1" defer></script><script src="/static/searchable-select.js?v=20261105-feat-index" defer></script><script src="/static/weapon-picker.js?v=aon-weapon-details" defer></script><script src="/static/character-wizard.js?v=psionics-1" defer></script>';
 };
 viewFile('base.html', $c, $blocks);

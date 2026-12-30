@@ -1,7 +1,7 @@
 <?php
 
 function character_rules__defaults($owner_id) {
-    return mapping([['name', ''], ['owner_id', $owner_id], ['campaign_id', null], ['method', 'point_buy'], ['point_budget', 15], ['abilities', (function() { $_out = new Bag([], 'map'); foreach (seq(setting('pf1_data_ABILITIES')) as $key) { $_out[$key] = 10; } return $_out; })()], ['ability_roll', ''], ['assignments', pk_list(pk_range(6))], ['race', 'human'], ['flex_ability', 'str'], ['class_id', ''], ['favored_bonus', 'hp'], ['vigilante_specialization', 'stalker'], ['favored_class', ''], ['second_favored', ''], ['skills', mapping([])], ['expert_skills', new Bag([], 'list')], ['skill_specialties', ''], ['feats', new Bag([], 'list')], ['bonus_feat', mapping([])], ['adaptability', 'perception'], ['wealth_method', 'average'], ['wealth_roll', ''], ['manual_gold', 0], ['equipment', mapping([])], ['equipment_prices', mapping([])], ['armor', ''], ['shield', ''], ['weapon', ''], ['extra_spending', 0], ['inventory_notes', ''], ['alignment', 'N'], ['age', ''], ['gender', ''], ['appearance', ''], ['personality', ''], ['languages', ''], ['deity', ''], ['notes', ''], ['spells', new Bag([], 'list')], ['cantrips', new Bag([], 'list')], ['spell_notes', '']]);
+    return mapping([['psionics', mapping([])], ['name', ''], ['owner_id', $owner_id], ['campaign_id', null], ['method', 'point_buy'], ['point_budget', 15], ['abilities', (function() { $_out = new Bag([], 'map'); foreach (seq(setting('pf1_data_ABILITIES')) as $key) { $_out[$key] = 10; } return $_out; })()], ['ability_roll', ''], ['assignments', pk_list(pk_range(6))], ['race', 'human'], ['flex_ability', 'str'], ['class_id', ''], ['favored_bonus', 'hp'], ['vigilante_specialization', 'stalker'], ['favored_class', ''], ['second_favored', ''], ['skills', mapping([])], ['expert_skills', new Bag([], 'list')], ['skill_specialties', ''], ['feats', new Bag([], 'list')], ['bonus_feat', mapping([])], ['adaptability', 'perception'], ['wealth_method', 'average'], ['wealth_roll', ''], ['manual_gold', 0], ['equipment', mapping([])], ['equipment_prices', mapping([])], ['armor', ''], ['shield', ''], ['weapon', ''], ['extra_spending', 0], ['inventory_notes', ''], ['alignment', 'N'], ['age', ''], ['gender', ''], ['appearance', ''], ['personality', ''], ['languages', ''], ['deity', ''], ['notes', ''], ['spells', new Bag([], 'list')], ['cantrips', new Bag([], 'list')], ['spell_notes', '']]);
 }
 
 function character_rules__bounded_int($value, $low, $high, $name) {
@@ -33,6 +33,7 @@ function character_rules__clean($payload, $owner_id, $catalog = null) {
             throw pk_HTTPException(422, ('Choose a valid ' . fmt(method($key, 'replace', '_', ' '), null) . '.'));
         }
     }
+    $data['psionics'] = psionics__choices($data['class_id'], $data['psionics']);
     $data['owner_id'] = character_rules__bounded_int(at($data, 'owner_id'), 1, PHP_INT_MAX, 'Owner');
     if (truth((at($data, 'campaign_id') !== null))) {
         $data['campaign_id'] = character_rules__bounded_int(at($data, 'campaign_id'), 1, PHP_INT_MAX, 'Campaign');

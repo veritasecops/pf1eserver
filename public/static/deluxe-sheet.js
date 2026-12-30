@@ -58,6 +58,26 @@
       return row;
     }));
   };
+  const burnSummary = form.querySelector('[data-burn-summary]');
+  const limits = form.querySelectorAll('[data-psi-limit]');
+  function updatePsionics() {
+    const value = name => form.elements.namedItem(name)?.value;
+    const mod = stat => Number(value('ability.' + stat + (value('ability.' + stat + '.temp_score') ? '.temp_mod' : '.mod')));
+    for (const output of limits) {
+      const level = Number(output.dataset.classLevel), half = Math.floor(level / 2);
+      if (output.dataset.psiLimit === 'mesmerist') output.textContent = Math.max(1, half) + Math.max(0, mod('cha'));
+      if (output.dataset.psiLimit === 'occultist') output.textContent = Math.max(0, level + mod('int'));
+      if (output.dataset.psiLimit === 'psychic') output.textContent = `Wis ${Math.max(0, half + mod('wis'))} · Cha ${Math.max(0, half + mod('cha'))}`;
+    }
+    if (!burnSummary) return;
+    const con = mod('con');
+    const damage = Number(value('psi_kineticist_count')) * Number(value('level'));
+    burnSummary.textContent = `Limit ${Math.max(0, 3 + con)} · ${damage} nonlethal damage`;
+  }
+  if (burnSummary) {
+    form.elements.namedItem('psi_kineticist_count').addEventListener('input', updatePsionics);
+  }
+  updatePsionics();
   const applyTotals = result => {
     updateDefenses(result.trait_defenses);
     if (levelUp && typeof result.can_level_up === 'boolean') levelUp.hidden = !result.can_level_up;
@@ -71,6 +91,7 @@
       if (result.formulas) window.PathkeeperFormulas?.update(input,result.formulas[input.name]);
       if (locked.has(input.name)) input.value = result.values[input.name];
     }
+    updatePsionics();
     for (const kind of ['weapon', 'armor']) {
       const links = result[kind + '_links'];
       if (!links) continue;

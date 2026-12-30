@@ -185,8 +185,9 @@ $c['control'] = function($key, $caption = null, $bare = false, $rows = 3, $hidde
                 echo ' hidden';
             }
             if (truth((op('Eq', viewAttr(($c['meta'] ?? null), 'kind'), 'number')))) {
+                if (str_starts_with($key, 'psi_')) echo ' min="0" max="999999"';
                 echo ' step="';
-                echo escaped((truth(((truth($_v = ((truth($_v = (op('Eq', ($c['key'] ?? null), 'level')))) ? $_v : method(($c['key'] ?? null), 'endswith', '.ranks')))) ? $_v : (op('Eq', ($c['key'] ?? null), 'experience')))) ? '1' : 'any'));
+                echo str_starts_with($key, 'psi_') ? '1' : escaped((truth(((truth($_v = ((truth($_v = (op('Eq', ($c['key'] ?? null), 'level')))) ? $_v : method(($c['key'] ?? null), 'endswith', '.ranks')))) ? $_v : (op('Eq', ($c['key'] ?? null), 'experience')))) ? '1' : 'any'));
                 echo '"';
                 if (truth((op('Eq', ($c['key'] ?? null), 'level')))) {
                     echo ' min="1" max="20"';
@@ -1115,7 +1116,9 @@ echo '</div>';
 echo escaped($c['control']('skill_specialties', rows: 2));
 echo '<footer class="ds-footer">PATHKEEPER <span>Abilities & Skills · 2 / 4</span></footer>
 </section>
-<section class="ds-page" id="spells" aria-labelledby="spells-title"><h2 id="spells-title" class="ds-bar">Spells And Special Abilities</h2>
+';
+if (truth($c['psionic_classes'] ?? null)) viewFile('psionics.html', $c);
+echo '<section class="ds-page" id="spells" aria-labelledby="spells-title"><h2 id="spells-title" class="ds-bar">Spells And Special Abilities</h2>
 ';
 if (truth((op('Gt', viewFilter('length', ($c['casters'] ?? null)), 1)))) {
     echo '<h3>';

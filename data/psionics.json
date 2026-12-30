@@ -1,0 +1,42 @@
+{
+  "kineticist": {
+    "guide": "Choose an element, a simple blast it grants and one compatible infusion. Record the basic wild talent granted by your element.",
+    "fields": {"element":"Elemental focus","blast":"Kinetic blast","infusions":"Infusions","talents":"Other wild talents"},
+    "elements": {
+      "Aether":["Telekinetic"], "Air":["Air","Electric"], "Earth":["Earth"], "Fire":["Fire"],
+      "Void":["Gravity","Negative"], "Water":["Cold","Water"], "Wood":["Positive","Wood"]
+    },
+    "counter":"Burn accepted",
+    "rule":"Voluntary burn limit = 3 + Con modifier. Each point deals nonlethal damage equal to your character level. A full night’s rest clears burn and its damage."
+  },
+  "medium": {
+    "guide":"Choose a spirit during your séance. Record its legend, boon and spirit powers.",
+    "fields":{"spirit":"Channeled spirit","boon":"Séance boon","powers":"Spirit powers and taboos"},
+    "counter":"Spirit influence",
+    "rule":"A spirit normally starts with 1 influence. At 5, it normally takes control until you wake after resting."
+  },
+  "mesmerist": {
+    "guide":"Choose one mesmerist trick. Record its trigger and effect.",
+    "fields":{"tricks":"Tricks known","trigger":"Triggers and effects"},
+    "counter":"Tricks implanted today",
+    "rule":"Daily implants = half your mesmerist level (minimum 1) + your Charisma bonus, if any. Triggering a trick ends that implant."
+  },
+  "occultist": {
+    "guide":"Choose two implement schools and their objects. Record the base powers and one additional focus power.",
+    "fields":{"schools":"Implement schools","objects":"Implement objects","powers":"Focus powers"},
+    "counter":"Mental focus spent",
+    "rule":"Daily mental focus = occultist level + Int modifier. Track invested points by implement and keep uninvested points separate."
+  },
+  "psychic": {
+    "guide":"Choose a psychic discipline and one phrenic amplification. Your discipline sets the ability used for your pool.",
+    "fields":{"discipline":"Psychic discipline","ability":"Pool ability (Wis or Cha)","powers":"Discipline powers and spells","amps":"Phrenic amplifications"},
+    "counter":"Phrenic points remaining",
+    "rule":"Maximum pool = half your psychic level (round down) + your discipline’s Wis or Cha modifier. Refill after 8 hours of rest each morning."
+  },
+  "spiritualist": {
+    "guide":"Choose your phantom’s emotional focus. Record its skills and abilities.",
+    "fields":{"phantom":"Phantom name","emotion":"Emotional focus","powers":"Phantom skills and abilities"},
+    "counter":"Phantom HP remaining",
+    "rule":"Track whether your phantom shares your consciousness, manifests in ectoplasmic or incorporeal form, or is banished."
+  }
+}

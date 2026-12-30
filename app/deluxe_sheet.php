@@ -31,7 +31,9 @@ function deluxe_sheet__fields_for($catalog, $character = null, $progression_cata
     }
     if (truth(($character !== null))) {
         $classes = ((truth($_v = $progression_catalog)) ? $_v : $catalog);
-        foreach (seq(sliceOf(class_catalog__casting_class_keys($classes, class_catalog__character_classes($character, $classes)), 1, null, null)) as $key) {
+        $levels = class_catalog__character_classes($character, $classes);
+        foreach (psionics__fields($levels) as $key => $meta) $fields[$key] = $meta;
+        foreach (seq(sliceOf(class_catalog__casting_class_keys($classes, $levels), 1, null, null)) as $key) {
             foreach (seq(pk_range(10)) as $level) {
                 $fields[('spellbook.' . fmt($key, null) . '.' . fmt($level, null) . '.list')] = at(setting('deluxe_sheet_FIELDS'), ('spell.' . fmt($level, null) . '.list'));
                 foreach (seq(pk_range((truth(op('Eq', $level, 0)) ? 4 : 8))) as $slot) {
@@ -52,6 +54,9 @@ function deluxe_sheet__baseline($character, $owner, $campaign = null, $gm = null
     method($data, 'update', ...['name' => attr($character, 'name'), 'ancestry' => attr($character, 'ancestry'), 'class_name' => attr($character, 'class_name'), 'level' => pk_str(attr($character, 'level')), 'notes' => attr($character, 'notes'), 'player' => attr($owner, 'name'), 'campaign' => (truth($campaign) ? attr($campaign, 'name') : ''), 'gm' => (truth($gm) ? attr($gm, 'name') : '')]);
     $sheet = ((truth($_v = attr($character, 'sheet_data'))) ? $_v : mapping([]));
     [$inputs, $values] = new Bag([method($sheet, 'get', 'input', mapping([])), method($sheet, 'get', 'computed', mapping([]))], 'list');
+    foreach (pairs($inputs['psionics'] ?? []) as $key => $choice) {
+        if (isset($FIELDS['psi_'.$key])) $data['psi_'.$key] = $choice;
+    }
     $cls = sheet_calculations__class_record($character, $catalog);
     $race = sheet_calculations__base_speed_race($character);
     $data['speed.base'] = (truth($race) ? pk_str(at($race, 'speed')) : '');
@@ -219,6 +224,10 @@ function deluxe_sheet__parse_sheet($form, $locked = null, $catalog = null, $deit
         }
         $value = method($value, 'strip');
         $values[$key] = $value;
+        if (str_starts_with($key, 'psi_') && $meta['kind'] === 'number' && $value !== '' && !ctype_digit($value)) {
+            $errors[] = $meta['label'].' requires a whole number of zero or more.';
+            continue;
+        }
         if (truth(op('Gt', pk_len($value), at($meta, 'maximum')))) {
             method($errors, 'append', (fmt(at($meta, 'label'), null) . ': use ' . fmt(at($meta, 'maximum'), null) . ' characters or fewer.'));
         } else {
@@ -306,5 +315,5 @@ function deluxe_sheet__view_context($character, $owner, $campaign = null, $gm = 
     }
     $skill_links = (function() use (&$catalog, &$live_skills) { $_out = new Bag([], 'map'); foreach (seq(method(at($catalog, 'skills'), 'items')) as [$key, $meta]) { $_out[$key] = weapons__safe_weapon_url(method(method($live_skills, 'get', $key, $meta), 'get', 'url', '')); } return $_out; })();
     $casters = (function() use (&$class_rows) { $_out = new Bag([], 'list'); foreach (seq($class_rows) as $row) { if (!truth(at($row, 'casting'))) continue; $_out[] = $row; } return $_out; })();
-    return pk_dict(...['xp_speed' => advancement__track($campaign), 'xp_source' => setting('advancement_XP_SOURCE'), 'equipment_effects' => equipment_effects__contributions($character, $values), 'equipment_groups' => $groups, 'combat_gear_rows' => equipment_state__combat_gear_rows($character, $groups), 'deity_options' => $choices, 'sheet_formulas' => sheet_formulas__sheet_formulas($character, $values, $progression_catalog), 'coin_types' => setting('treasure_COIN_TYPES'), 'treasure_gp' => $treasure_gp, 'deluxe' => $values, 'sheet_fields' => deluxe_sheet__fields_for($catalog, $character, $progression_catalog), 'sheet_label' => 'deluxe_sheet__sheet_label', 'readonly_fields' => sheet_calculations__calculated_fields($character, $values, $progression_catalog), 'abilities' => setting('pf1_data_ABILITIES'), 'alignments' => setting('pf1_data_ALIGNMENTS'), 'save_rows' => setting('deluxe_sheet_SAVES'), 'skill_rows' => deluxe_sheet__skill_rows($catalog), 'skill_links' => $skill_links, 'class_skills' => class_catalog__combined_class_skills($character, $catalog, $levels), 'trained_only' => (function() use (&$catalog) { $_out = new Bag([], 'set'); foreach (seq(method(at($catalog, 'skills'), 'items')) as [$key, $meta]) { if (!truth(method($meta, 'get', 'trained'))) continue; $_out[] = $key; } return $_out; })(), 'class_url' => (truth(op('Eq', pk_len($class_rows), 1)) ? at(at($class_rows, 0), 'url') : ''), 'class_rows' => $class_rows, 'casters' => $casters, 'weapon_columns' => setting('deluxe_sheet_WEAPON_COLUMNS'), 'armor_columns' => setting('deluxe_sheet_ARMOR_COLUMNS'), 'gear_columns' => setting('deluxe_sheet_GEAR_COLUMNS'), 'gear_slots' => setting('gear_backpack_GEAR_SLOTS'), 'faction_columns' => setting('deluxe_sheet_FACTION_COLUMNS'), 'sheet_errors' => $errors]);
+    return pk_dict(...['psionic_classes' => new Bag(psionics__classes($levels)), 'xp_speed' => advancement__track($campaign), 'xp_source' => setting('advancement_XP_SOURCE'), 'equipment_effects' => equipment_effects__contributions($character, $values), 'equipment_groups' => $groups, 'combat_gear_rows' => equipment_state__combat_gear_rows($character, $groups), 'deity_options' => $choices, 'sheet_formulas' => sheet_formulas__sheet_formulas($character, $values, $progression_catalog), 'coin_types' => setting('treasure_COIN_TYPES'), 'treasure_gp' => $treasure_gp, 'deluxe' => $values, 'sheet_fields' => deluxe_sheet__fields_for($catalog, $character, $progression_catalog), 'sheet_label' => 'deluxe_sheet__sheet_label', 'readonly_fields' => sheet_calculations__calculated_fields($character, $values, $progression_catalog), 'abilities' => setting('pf1_data_ABILITIES'), 'alignments' => setting('pf1_data_ALIGNMENTS'), 'save_rows' => setting('deluxe_sheet_SAVES'), 'skill_rows' => deluxe_sheet__skill_rows($catalog), 'skill_links' => $skill_links, 'class_skills' => class_catalog__combined_class_skills($character, $catalog, $levels), 'trained_only' => (function() use (&$catalog) { $_out = new Bag([], 'set'); foreach (seq(method(at($catalog, 'skills'), 'items')) as [$key, $meta]) { if (!truth(method($meta, 'get', 'trained'))) continue; $_out[] = $key; } return $_out; })(), 'class_url' => (truth(op('Eq', pk_len($class_rows), 1)) ? at(at($class_rows, 0), 'url') : ''), 'class_rows' => $class_rows, 'casters' => $casters, 'weapon_columns' => setting('deluxe_sheet_WEAPON_COLUMNS'), 'armor_columns' => setting('deluxe_sheet_ARMOR_COLUMNS'), 'gear_columns' => setting('deluxe_sheet_GEAR_COLUMNS'), 'gear_slots' => setting('gear_backpack_GEAR_SLOTS'), 'faction_columns' => setting('deluxe_sheet_FACTION_COLUMNS'), 'sheet_errors' => $errors]);
 }
