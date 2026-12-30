@@ -27,9 +27,33 @@
           <strong data-psi-limit="<?= escaped($id) ?>" data-class-level="<?= escaped($level) ?>"></strong>
         </div>
       <?php endif ?>
-      <?php foreach ($profile['fields'] as $key) echo $c['control']($prefix.$key, rows: 2); ?>
+      <?php if ($id === 'kineticist'):
+          $c['kineticist'] = psionics__kineticist_inputs($c['ability_groups'][$id], $c['ability_blocks']);
+      ?>
+        <?php foreach (pairs($profile['fields']) as $key => $label): ?>
+          <div class="ds-field">
+            <span><?= escaped($c['sheet_label']($label)) ?></span>
+            <div data-kinetic-summary="<?= escaped($key) ?>"></div>
+          </div>
+        <?php endforeach ?>
+      <?php else: ?>
+        <?php foreach ($profile['fields'] as $key) echo $c['control']($prefix.$key, rows: 2); ?>
+      <?php endif ?>
       <?= $c['control']($prefix.'notes', rows: 2) ?>
     </div>
+    <?php if ($id === 'kineticist'): ?>
+      <p class="ds-record-note" data-kinetic-elements="<?= escaped(pk_json_dumps($profile['elements'])) ?>">
+        Edit choices in Kineticist Abilities below. The four summaries update automatically.
+      </p>
+      <?php if ($c['kineticist']['extra']): ?>
+        <details>
+          <summary>Additional choices and wizard entries</summary>
+          <div class="ds-fields ds-two">
+            <?php foreach ($c['kineticist']['extra'] as $key => $_) echo $c['control']($prefix.$key, rows: 2); ?>
+          </div>
+        </details>
+      <?php endif ?>
+    <?php endif ?>
     <?php viewFile('sheet_abilities.html', ['ability_group'=>$id] + $c); ?>
   <?php endforeach ?>
 </section>

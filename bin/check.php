@@ -64,6 +64,10 @@ viewFile('sheet_abilities.html', ['ability_blocks'=>$blocks, 'ability_group'=>'k
 $abilityHtml = ob_get_clean();
 check(substr_count($abilityHtml,'data-class-ability-input="40"') === 1 && str_contains($abilityHtml,'>Example</textarea>'), 'Moved infusion retains its editable choice');
 check(str_contains($abilityHtml,'data-remove-class-ability="kineticist:burn"') && str_contains($abilityHtml,'data-add-class-ability="kineticist"'), 'Kineticist ability controls');
+$kinetic = psionics__kineticist_inputs($groups['kineticist'], $blocks);
+check($kinetic['sources']['Infusion: Example'] === 'infusions' && isset($kinetic['extra']['infusions']), 'Infusion choice and prior wizard entries stay separate');
+check(in_array('element', $kinetic['inputs'], true) && in_array('blast', $kinetic['inputs'], true), 'Unassigned focus and blast use wizard fields');
+check(!in_array('infusions', $kinetic['inputs'], true), 'Infusion specialization does not supply infusions');
 check(!psionics__fields(['fighter'=>1,'psychic'=>0]), 'No psionics without an eligible level');
 foreach (['medium','psychic','mesmerist','occultist','spiritualist','kineticist'] as $id) {
     check(isset(psionics__fields([$id=>1])['psi_'.$id.'_count']), "Psionics for $id");

@@ -45,3 +45,27 @@ function psionics__ability_groups($blocks, $classes) {
     }
     return $groups;
 }
+
+// Keep the existing wizard/sheet fields as inputs for abilities with no choice slot.
+function psionics__kineticist_inputs($rows, $blocks) {
+    $fields = [
+        'kineticist:elemental focus' => 'element',
+        'kineticist:kinetic blast' => 'blast',
+        'kineticist:infusion' => 'infusions',
+        'kineticist:utility wild talent' => 'talents',
+        'kineticist:expanded element' => 'expanded',
+    ];
+    $sources = $inputs = [];
+    $extra = array_fill_keys(seq(dataset('psionics')['kineticist']['fields']), true);
+    foreach ($rows as [$name]) {
+        $id = $blocks['catalog_entries'][$name]['id'] ?? '';
+        $key = $fields[$id] ?? null;
+        if (!$key) continue;
+        $sources[$name] = $key;
+        if (isset($extra[$key]) && !isset($blocks['editable'][$name])) {
+            $inputs[$name] = $key;
+            unset($extra[$key]);
+        }
+    }
+    return compact('sources', 'inputs', 'extra');
+}

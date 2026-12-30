@@ -6,7 +6,9 @@ $title = $ordinary ? 'Class Abilities' : setting('pf1_data_CLASSES')[$group]['na
 $heading = $group.'-abilities-title';
 $editors = $c['ability_blocks']['editable'] ?? [];
 $entries = $c['ability_blocks']['catalog_entries'] ?? [];
-$choices = $actions = false;
+$kineticist = $group === 'kineticist' ? ($c['kineticist'] ?? []) : [];
+$choices = !empty($kineticist['inputs']);
+$actions = false;
 foreach ($rows as [$name]) {
     $choices = $choices || isset($editors[$name]);
     $actions = $actions || isset($entries[$name]);
@@ -33,7 +35,7 @@ foreach ($rows as [$name]) {
             $editor = $editors[$name] ?? null;
             $label = $c['sheet_label']($editor['label'] ?? $name);
         ?>
-          <tr>
+          <tr<?php if (isset($kineticist['sources'][$name])): ?> data-kinetic-source="<?= escaped($kineticist['sources'][$name]) ?>"<?php endif ?>>
             <th scope="row">
               <?php if ($url): ?>
                 <a class="ds-feature-link" href="<?= escaped($url) ?>" target="_blank" rel="noopener noreferrer"><?= escaped($label) ?></a>
@@ -48,6 +50,8 @@ foreach ($rows as [$name]) {
                   <textarea rows="2" maxlength="150" aria-label="<?= escaped($label) ?> Choice"
                     data-class-ability-input="<?= escaped($editor['row']) ?>"
                     data-ability-label="<?= escaped($editor['label']) ?>"><?= escaped($editor['choice']) ?></textarea>
+                <?php elseif (isset($kineticist['inputs'][$name])): ?>
+                  <?= $c['control']('psi_kineticist_'.$kineticist['inputs'][$name], bare: true, rows: 2) ?>
                 <?php endif ?>
               </td>
             <?php endif ?>
